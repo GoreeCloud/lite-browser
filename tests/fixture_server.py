@@ -34,6 +34,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             kind, body = "application/manifest+json", b'{"name":"Fixture Media Server","short_name":"Fixture","start_url":"/","theme_color":"#0f766e","icons":[{"src":"/icon.png","sizes":"192x192"}]}'
         elif self.path == "/icon.png":
             kind, body = "image/png", ICON
+        elif self.path == "/svg/":
+            kind, body = "text/html", b'<!doctype html><title>Vector</title><link rel="icon" type="image/svg+xml" href="logo.svg"><p>vector'
+        elif self.path == "/svg/logo.svg":  # A rounded square like GoreeCloud Drive's, plus things an icon must never do.
+            kind, body = "image/svg+xml", b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="#7c3aed"/><image href="http://10.0.2.2:8931/leak" width="9" height="9"/><script>fetch("http://10.0.2.2:8931/leak")</script></svg>'
         elif self.path == "/hits":
             kind, body = "text/plain", "\n".join(HITS).encode()
         elif self.path == "/pages":

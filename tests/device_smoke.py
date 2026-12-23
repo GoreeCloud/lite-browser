@@ -2,7 +2,7 @@
 
   python3 tests/device_smoke.py --serial emulator-5580 --apk app-debug.apk --shots out/
 """
-import argparse, os, re, ssl, subprocess, sys, time, urllib.request
+import argparse, os, re, ssl, struct, subprocess, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
 p = argparse.ArgumentParser(); p.add_argument("--serial", required=True); p.add_argument("--apk", required=True); p.add_argument("--package", default="com.goreecloud.litebrowser"); p.add_argument("--shots", default="shots"); A = p.parse_args()
@@ -186,6 +186,16 @@ def _():
 def _():
     add("http://10.0.2.2:8931", name="FamilyA", space="Family"); tap("FamilyA"); session("new")
     add("http://10.0.2.2:8931", name="FamilyB", space="Family"); shot("07-library-space"); tap("FamilyB"); session("returning")
+
+
+@step("Draws an SVG logo, safely")
+def _():
+    add("http://10.0.2.2:8931/svg/"); x1, y1, x2, _y = map(int, re.findall(r"\d+", wait("Vector").get("bounds"))); shot("08-svg")
+    raw = adb("exec-out", "screencap", binary=True); w, h = struct.unpack("<II", raw[:8]); start = len(raw) - w * h * 4
+    density = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) / 160
+    at = start + (int(y1 - 38 * density) * w + (x1 + x2) // 2) * 4; r, g, b = raw[at:at + 3]
+    assert abs(r - 0x7c) < 9 and abs(g - 0x3a) < 9 and abs(b - 0xed) < 9, (r, g, b)
+    assert "/leak" not in hits(), "the logo reached the network"
 
 
 @step("A burner forgets between openings")

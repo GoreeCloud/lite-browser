@@ -2,6 +2,9 @@ package com.goreecloud.litebrowser.data
 
 import android.content.Context
 import android.graphics.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.graphics.createBitmap
 import com.goreecloud.litebrowser.core.LiteApp
 import java.io.File
@@ -11,10 +14,14 @@ class IconStore(context: Context) {
     private val dir = File(context.filesDir, "icons").apply { mkdirs() }
     private val cache = android.util.LruCache<String, Bitmap>(80)
 
+    /** Goes up when any artwork changes, so screens showing it redraw. */
+    var revision by mutableIntStateOf(0); private set
+    private fun changed() { cache.evictAll(); revision++ }
+
     private fun file(id: String) = File(dir, "$id.png")
 
-    fun save(id: String, bitmap: Bitmap) { file(id).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }; cache.remove(id) }
-    fun delete(id: String) { file(id).delete(); cache.remove(id) }
+    fun save(id: String, bitmap: Bitmap) { file(id).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }; changed() }
+    fun delete(id: String) { file(id).delete(); changed() }
 
     private fun source(id: String): Bitmap? = file(id).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }
 
@@ -48,7 +55,8 @@ class IconStore(context: Context) {
                 c.drawText(letter, PX / 2f, PX / 2f - (p.ascent() + p.descent()) / 2, p)
                 return out
             }
-            val edge = listOf(0 to 0, icon.width - 1 to 0, 0 to icon.height - 1, icon.width - 1 to icon.height - 1).map { (x, y) -> icon.getPixel(x, y) }
+            // Sampled a third of the way along each side: true for squares and rounded squares, false for circles and loose shapes.
+            val edge = listOf(.33f, .67f).flatMap { t -> listOf(t to .01f, t to .99f, .01f to t, .99f to t) }.map { (x, y) -> icon.getPixel((x * (icon.width - 1)).toInt(), (y * (icon.height - 1)).toInt()) }
             val solid = edge.all { Color.alpha(it) > 250 }
             // Solid artwork fills the mask and its own edge colour continues outward: no white frame.
             c.drawColor(if (solid) edge[0] else if (accent != null && !light(accent)) 0xFFFFFFFF.toInt() else 0xFFFAFAF9.toInt())

@@ -3,7 +3,8 @@ package com.goreecloud.litebrowser.core
 import kotlinx.serialization.json.*
 import java.net.URI
 
-data class IconRef(val url: String, val size: Int, val maskable: Boolean = false)
+/** [vector] artwork is sharp at any size, so it counts as launcher sized. */
+data class IconRef(val url: String, val size: Int, val maskable: Boolean = false, val vector: Boolean = false)
 
 data class SiteFacts(
     val name: String?,
@@ -15,6 +16,7 @@ data class SiteFacts(
 
 /** Reads only what a page says about itself. No scripts run. Input is untrusted and bounded by the caller. */
 object SiteReader {
+    private const val VECTOR = 512
     private val tag = Regex("<(link|meta)\\b([^>]{0,2000})>", RegexOption.IGNORE_CASE)
     private val attr = Regex("([a-zA-Z:-]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'>]+))")
     private val title = Regex("<title[^>]{0,200}>([^<]{1,300})</title>", RegexOption.IGNORE_CASE)
@@ -40,7 +42,7 @@ object SiteReader {
                 when {
                     "manifest" in rel -> manifest = manifest ?: href
                     "apple-touch-icon" in rel || "apple-touch-icon-precomposed" in rel -> icons += IconRef(href, size(a["sizes"]) ?: 180)
-                    "icon" in rel && !isSvg(href, a["type"]) -> icons += IconRef(href, size(a["sizes"]) ?: 32)
+                    "icon" in rel -> icons += if (isSvg(href, a["type"])) IconRef(href, VECTOR, vector = true) else IconRef(href, size(a["sizes"]) ?: 32)
                 }
             }
         }
@@ -57,8 +59,9 @@ object SiteReader {
             val o = e as? JsonObject ?: return@mapNotNull null
             val url = str("src", o)?.let { resolve(manifestUrl, it) } ?: return@mapNotNull null
             val purpose = str("purpose", o).orEmpty().lowercase()
-            if (isSvg(url, str("type", o)) || purpose == "monochrome") null
-            else IconRef(url, size(str("sizes", o)) ?: 48, "maskable" in purpose)
+            val svg = isSvg(url, str("type", o))
+            if (purpose == "monochrome") null
+            else IconRef(url, if (svg) VECTOR else size(str("sizes", o)) ?: 48, "maskable" in purpose, svg)
         }
         return SiteFacts(tidy(str("short_name") ?: str("name")), start, color(str("theme_color")), icons, manifestUrl)
     }
@@ -68,7 +71,7 @@ object SiteReader {
 
     /** Prefer artwork that is sharp at launcher size without downloading a poster. */
     fun rank(icons: List<IconRef>): List<IconRef> = icons.distinctBy { it.url }
-        .sortedWith(compareByDescending<IconRef> { it.size in 144..512 }.thenByDescending { it.maskable }.thenByDescending { minOf(it.size, 512) })
+        .sortedWith(compareByDescending<IconRef> { it.size in 144..512 }.thenByDescending { it.maskable }.thenBy { it.vector }.thenByDescending { minOf(it.size, 512) })
 
     fun resolve(base: String, ref: String): String? = runCatching { URI(base).resolve(ref.trim()).toString() }.getOrNull()
         ?.takeIf { Address.hostOf(it) != null }

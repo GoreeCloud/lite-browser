@@ -66,7 +66,7 @@ fun AddScreen(host: LiteBrowserApp, start: String, spaces: List<String>, snack: 
             else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val tile = remember(p, name) { IconStore.render(p.icon, name, p.accent).asImageBitmap() }
-                    Box(Modifier.size(72.dp).clip(RoundedCornerShape(20.dp))) { Image(tile, null, Modifier.requiredSize(108.dp)) }
+                    Box(Modifier.size(72.dp).clip(RoundedCornerShape(20.dp)).iconEdge(RoundedCornerShape(20.dp))) { Image(tile, null, Modifier.requiredSize(108.dp)) }
                     Spacer(Modifier.width(16.dp))
                     OutlinedTextField(name, { name = it.take(60) }, Modifier.weight(1f), label = { Text("Name") }, singleLine = true, shape = RoundedCornerShape(18.dp))
                 }

@@ -31,7 +31,8 @@ import com.goreecloud.ui.material3.*
 fun AppIcon(host: LiteBrowserApp, app: LiteApp, size: Dp) {
     val tile = remember(app.id, app.name, app.accent, host.icons.revision) { host.icons.tile(app).asImageBitmap() }
     // The tile carries a launcher's 18 dp bleed on each side; crop it away here.
-    Box(Modifier.size(size).clip(RoundedCornerShape(size * .28f))) { Image(tile, null, Modifier.requiredSize(size * 1.5f), contentScale = ContentScale.Crop) }
+    val shape = RoundedCornerShape(size * .28f)
+    Box(Modifier.size(size).clip(shape).iconEdge(shape)) { Image(tile, null, Modifier.requiredSize(size * 1.5f), contentScale = ContentScale.Crop) }
 }
 
 @Composable
@@ -42,8 +43,8 @@ fun LibraryScreen(host: LiteBrowserApp, apps: List<LiteApp>, add: () -> Unit, ed
     val shown = apps.filter { q.isEmpty() || it.name.contains(q, true) || it.startUrl.contains(q, true) || it.space?.contains(q, true) == true }
     val spaces = shown.groupBy { it.space.takeIf { _ -> it.isolation == Isolation.SPACE } }.toSortedMap(compareBy(nullsFirst(String.CASE_INSENSITIVE_ORDER)) { it })
     if (apps.isEmpty()) return Empty(add)
-    LazyVerticalGrid(GridCells.Adaptive(84.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        item(span = { GridItemSpan(maxLineSpan) }) { ScreenTitle("Lite Browser") { GoreeExpressiveButton("Add", add, leadingIcon = { Glyph(Glyphs.Add, size = 18.dp) }) } }
+    LazyVerticalGrid(GridCells.Adaptive(84.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = TabEnd), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) { ScreenTitle("Lite Browser", inset = 16.dp) { GoreeExpressiveButton("Add", add, leadingIcon = { Glyph(Glyphs.Add, size = 18.dp) }) } }
         if (apps.size > 8 || q.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { FilterField(query, { query = it }, "Search your apps", Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) }
         if (shown.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text("Nothing matches “$q”.", Modifier.padding(4.dp, 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         spaces.forEach { (space, list) ->
@@ -89,7 +90,7 @@ fun SessionsScreen(host: LiteBrowserApp, apps: List<LiteApp>, edit: (String) -> 
         apps.filter { it.isolation == Isolation.OWN }.takeIf { it.isNotEmpty() }?.let { add(Triple("On their own", "Nothing is shared between these", it)) }
         apps.filter { it.isolation == Isolation.BURNER }.takeIf { it.isNotEmpty() }?.let { add(Triple("Burners", "Erased every time they close", it)) }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = TabEnd)) {
         item { ScreenTitle("Sessions"); Text("Who stays signed in together. Tap an app to move it.", Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (groups.isEmpty()) item { Text("Add an app and its session appears here.", Modifier.padding(20.dp, 28.dp)) }
         groups.forEach { (name, what, list) ->

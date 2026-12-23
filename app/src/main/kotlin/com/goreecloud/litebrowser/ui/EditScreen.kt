@@ -33,7 +33,7 @@ fun EditScreen(host: LiteBrowserApp, app: LiteApp, apps: List<LiteApp>, snack: S
     val ownProfile = ProfileNames.OWN + app.id
     fun leave() { Shortcuts.refresh(context, host.library.find(app.id) ?: app, host.icons); close() }
 
-    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().clearOfEdges().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
         ScreenTitle(app.name, ::leave) { GoreeExpressiveButton("Open", { context.startActivity(Shortcuts.intent(context, app.id)) }) }
         Column(Modifier.padding(horizontal = 20.dp)) {
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {

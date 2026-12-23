@@ -240,6 +240,9 @@ def _():
 def _():
     tap("Library"); x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait("Fixture").get("bounds"))); x, y = str((x1 + x2) // 2), str((y1 + y2) // 2)
     adb("shell", "input", "swipe", x, y, x, y, "900"); wait("Start page"); shot("16-edit")
+    # The page must scroll below the clock, never behind it.
+    tops = [int(re.findall(r"\d+", n.get("bounds"))[1]) for n in nodes() if n.get("scrollable") == "true"]
+    assert tops and min(tops) > 20, f"settings scroll behind the clock: {tops}"
 
 
 @step("No crash or freeze in the log")

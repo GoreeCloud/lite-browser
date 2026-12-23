@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.webkit.WebViewCompat
@@ -28,7 +27,7 @@ private const val REPO = "https://github.com/GoreeCloud/lite-browser"
 @Composable
 fun SettingsScreen(host: LiteBrowserApp, library: LibraryFile, theme: String, setTheme: (String) -> Unit, snack: SnackbarHostState) {
     val context = LocalContext.current; val scope = rememberCoroutineScope()
-    var query by remember { mutableStateOf(TextFieldValue()) }
+    var query by remember { mutableStateOf("") }
     fun say(t: String) { scope.launch { snack.showSnackbar(t) } }
     fun web(url: String) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)) }.onFailure { say("No browser found") } }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> if (uri != null) scope.launch {
@@ -62,12 +61,12 @@ fun SettingsScreen(host: LiteBrowserApp, library: LibraryFile, theme: String, se
         Entry("About", "licence license gpl acknowledgments open source") { ActionRow(Glyphs.Check, "License and acknowledgments", detail = "GPL-3.0-or-later. Free, with no ads and nothing to unlock") { web("$REPO/blob/main/NOTICE.md") } },
         Entry("About", "version build channel revision date") { Column(Modifier.padding(vertical = 10.dp)) { Text("Lite Browser $build"); Text("${BuildConfig.CHANNEL} · ${BuildConfig.REVISION} · ${BuildConfig.REVISION_DATE}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant); Text("Every site, its own app.", Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) } },
     )
-    val q = query.text.trim()
+    val q = query.trim()
     val shown = all.filter { q.isEmpty() || it.words.contains(q, true) || it.group.contains(q, true) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 120.dp)) {
         ScreenTitle("Settings")
         Column(Modifier.padding(horizontal = 20.dp)) {
-            GoreeExpressiveSearch(query, { query = it }, {}, "Search settings", "Search", "Clear")
+            FilterField(query, { query = it }, "Search settings")
             host.library.recoveredFrom?.let { Text("Your library couldn't be read, so Lite Browser started fresh. The old file is kept on this phone as ${it.name}. Please report this.", Modifier.padding(top = 16.dp), color = MaterialTheme.colorScheme.error) }
             if (shown.isEmpty()) Text("No setting matches “$q”.", Modifier.padding(vertical = 24.dp))
             shown.groupBy { it.group }.forEach { (g, rows) -> GroupTitle(g); rows.forEach { it.row() } }

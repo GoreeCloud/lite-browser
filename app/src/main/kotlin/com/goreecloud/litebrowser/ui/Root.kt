@@ -33,7 +33,7 @@ fun Root(host: LiteBrowserApp, activity: MainActivity, theme: String, setTheme: 
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             when {
                 adding != null -> AddScreen(host, adding!!, library.apps.mapNotNull { it.space }.distinct(), snack) { adding = null }
-                target != null -> EditScreen(host, target, library.apps.mapNotNull { it.space }.distinct(), snack) { editing = null }
+                target != null -> EditScreen(host, target, library.apps, snack) { editing = null }
                 else -> GoreeAdaptiveNavigation(listOf(
                     GoreeDestination("library", "Library") { Glyph(Glyphs.Library, size = 22.dp) },
                     GoreeDestination("sessions", "Sessions") { Glyph(Glyphs.Sessions, size = 22.dp) },
@@ -60,6 +60,12 @@ fun ScreenTitle(text: String, back: (() -> Unit)? = null, actions: @Composable R
     Text(text, Modifier.weight(1f).padding(start = if (back == null) 0.dp else 6.dp).semantics { heading() }, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     actions()
 }
+
+/** Filters as you type, so there is no search button to press. */
+@Composable
+fun FilterField(query: String, set: (String) -> Unit, label: String, modifier: Modifier = Modifier) = OutlinedTextField(query, set, modifier.fillMaxWidth(), placeholder = { Text(label) }, singleLine = true,
+    shape = androidx.compose.foundation.shape.RoundedCornerShape(50), leadingIcon = { Glyph(Glyphs.Search, size = 20.dp) },
+    trailingIcon = if (query.isEmpty()) null else { { IconButton({ set("") }) { Glyph(Glyphs.Close, "Clear", size = 20.dp) } } })
 
 @Composable
 fun GroupTitle(text: String) = Text(text, Modifier.padding(top = 26.dp, bottom = 6.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)

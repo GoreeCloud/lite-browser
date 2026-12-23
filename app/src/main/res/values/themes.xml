@@ -1,7 +1,4 @@
 <resources>
-    <style name="Theme.LiteBrowser" parent="@android:style/Theme.DeviceDefault.DayNight">
-        <item name="android:windowActionBar">false</item>
-        <item name="android:windowNoTitle">true</item>
-    </style>
+    <style name="Theme.LiteBrowser" parent="@android:style/Theme.Material.Light.NoActionBar" />
     <color name="brand">#C2410C</color>
 </resources>

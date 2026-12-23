@@ -35,10 +35,12 @@ def find(text, exact=True):
 
 
 def wait(text, exact=True, seconds=25):
-    end = time.time() + seconds
+    end = time.time() + seconds; nudge = time.time() + 8
     while time.time() < end:
         n = find(text, exact)
         if n is not None: return n
+        if time.time() > nudge:  # Android 16's test tool can miss a page's text after a navigation until the page is touched.
+            nudge = end; adb("shell", "input", "swipe", "980", "1500", "980", "1450", "200")
         time.sleep(.5)
     raise AssertionError(f"never saw {text!r}. On screen: {[label(n) for n in nodes() if label(n)][:40]}")
 
@@ -69,21 +71,28 @@ def step(name):
     return wrap
 
 
+def hide_keyboard():
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"): adb("shell", "input", "keyevent", "4"); time.sleep(1)
+
+
 def home(): adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity"); time.sleep(1.2)
 
 
 def named(name): return [n for n in nodes() if label(n) == name]
 
 
-def add(address, name=None, burner=False, picture=None):
+def add(address, name=None, burner=False, space=None, picture=None):
     home(); tap("Add your first site" if find("Add your first site") is not None else "Add")
     adb("shell", "input", "text", address); tap("Continue"); wait("Sign-in", seconds=30)
     if picture: shot(picture)
     if name:
         field = [n for n in nodes() if n.get("class") == "android.widget.EditText"][-1]; press(field)
         adb("shell", "input", "keyevent", "KEYCODE_MOVE_END"); adb("shell", "input", "keyevent", *["KEYCODE_DEL"] * 40)
-        adb("shell", "input", "text", name); adb("shell", "input", "keyevent", "KEYCODE_ESCAPE"); time.sleep(.6)
+        adb("shell", "input", "text", name); hide_keyboard()
     if burner: seek("Burner"); tap("Burner")
+    if space:
+        seek("In a space"); tap("In a space"); wait("Space name")
+        press([n for n in nodes() if n.get("class") == "android.widget.EditText"][-1]); adb("shell", "input", "text", space); time.sleep(.5); hide_keyboard()
     seek("Add to library", exact=False); tap("Add to library", exact=False); time.sleep(1)
 
 
@@ -125,7 +134,7 @@ def _():
 
 
 @step("Refuses plain http on the public internet")
-def _(): tap("plain http"); wait("example.com isn't encrypted"); shot("06-refused"); tap("Start page"); wait("session: returning", False)
+def _(): tap("plain http"); wait("example.com isn't encrypted"); wait("Not opened"); shot("06-refused"); tap("Start page"); wait("session: returning", False)
 
 
 @step("Stays signed in after the app is force-stopped")
@@ -138,11 +147,17 @@ def _():
     home(); tap("Fixture"); wait("session: returning", False)
 
 
+@step("Two apps in one space share a sign-in")
+def _():
+    add("http://10.0.2.2:8931", name="FamilyA", space="Family"); tap("FamilyA"); wait("session: new", False)
+    add("http://10.0.2.2:8931", name="FamilyB", space="Family"); shot("07-library-space"); tap("FamilyB"); wait("session: returning", False)
+
+
 @step("A burner forgets between openings")
 def _():
-    add("http://10.0.2.2:8931", name="Throwaway", burner=True); wait("Throwaway"); shot("07-library-burner")
+    add("http://10.0.2.2:8931", name="Throwaway", burner=True); wait("Throwaway"); shot("08-library-burner")
     tap("Throwaway"); wait("session: new", False); tap("Reload"); wait("session: returning", False)
-    tap("Menu"); tap("Close and erase"); time.sleep(1.5); home(); tap("Throwaway"); wait("session: new", False); shot("08-burner")
+    tap("Menu"); tap("Close and erase"); time.sleep(1.5); home(); tap("Throwaway"); wait("session: new", False)
 
 
 @step("Shows a self-signed fingerprint, then trusts exactly that")
@@ -160,7 +175,7 @@ def _(): add("https://10.0.2.2:8943", name="Other"); tap("Other"); wait("Is this
 def _():
     c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE  # fixture on loopback only
     urllib.request.urlopen(urllib.request.Request("https://127.0.0.1:8943/rotate", data=b"", method="POST"), context=c)
-    adb("shell", "am", "force-stop", PKG); home(); tap("Vault"); wait("has a different certificate", exact=False); shot("10-certificate-changed")
+    adb("shell", "am", "force-stop", PKG); home(); tap("Vault"); wait("has a different certificate", exact=False); assert find("Encrypted", False) is None; shot("10-certificate-changed")
 
 
 @step("Isolation proof passes on this engine")
@@ -170,7 +185,7 @@ def _():
 
 @step("Sessions and settings open")
 def _():
-    tap("Sessions"); wait("On their own"); shot("13-sessions"); tap("Settings"); wait("Save a backup"); shot("14-settings")
+    tap("Sessions"); wait("On their own"); wait("Family"); shot("13-sessions"); tap("Settings"); wait("Save a backup"); shot("14-settings")
     tap("Dark"); time.sleep(1); tap("Library"); time.sleep(1); shot("15-library-dark"); tap("Settings"); tap("Match phone")
 
 

@@ -23,6 +23,9 @@ android {
         buildConfigField("String", "CHANNEL", "\"Development\"")
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    buildTypes {
+        release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) }
+    }
     buildFeatures { compose = true; buildConfig = true }
     lint { warningsAsErrors = false; abortOnError = true }
 }

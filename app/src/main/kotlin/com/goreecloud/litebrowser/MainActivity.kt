@@ -21,6 +21,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         if (savedInstanceState == null) read(intent)
         // After the first frame: starting the engine must not slow the library down.
         window.decorView.postDelayed({ Profiles.sweep(host.library.library.value.apps.map { it.id }.toSet()) }, 1500)

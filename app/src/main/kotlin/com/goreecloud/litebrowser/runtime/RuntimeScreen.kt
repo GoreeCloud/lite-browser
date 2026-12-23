@@ -5,9 +5,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -52,7 +54,7 @@ fun RuntimeScreen(a: RuntimeActivity) {
         }
         s.fullscreen?.let { v -> AndroidView({ v }, Modifier.fillMaxSize().background(Color.Black)) }
     }
-    if (menu) ModalBottomSheet({ menu = false }, containerColor = GoreeCloudTheme.colors.surface) { Menu(a) { menu = false } }
+    if (menu) ModalBottomSheet({ menu = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = GoreeCloudTheme.colors.surface) { Menu(a) { menu = false } }
     Asks(s, app)
 }
 
@@ -66,9 +68,16 @@ private fun Bar(a: RuntimeActivity, menu: () -> Unit) {
         Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).clickable(onClickLabel = "Page menu", onClick = menu).padding(horizontal = 12.dp), Arrangement.Center, Alignment.CenterVertically) {
             val host = Address.hostOf(s.url)
             val plain = Address.isHttp(s.url)
-            Glyph(when { a.app.isolation == Isolation.BURNER -> Glyphs.Flame; plain -> Glyphs.Warning; else -> Glyphs.Lock },
-                when { a.app.isolation == Isolation.BURNER -> "Burner session"; plain -> "Not encrypted, home network"; else -> "Encrypted" }, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(6.dp))
+            // Never show a lock for a page that was refused or hasn't arrived.
+            val sign = when {
+                s.trouble is Trouble.Stopped -> Glyphs.Refused to "Not opened"
+                s.trouble != null || host == null -> null
+                plain -> Glyphs.Warning to "Not encrypted, home network"
+                host in a.app.pins -> Glyphs.Lock to "Encrypted with the certificate you trusted"
+                else -> Glyphs.Lock to "Encrypted"
+            }
+            if (a.app.isolation == Isolation.BURNER) { Glyph(Glyphs.Flame, "Burner session", size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(6.dp)) }
+            sign?.let { (image, words) -> Glyph(image, words, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(6.dp)) }
             Text(host ?: a.app.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.StartEllipsis)
         }
         BarButton(Glyphs.Reload, "Reload", true, a::retry)
@@ -82,7 +91,7 @@ private fun BarButton(image: ImageVector, label: String, enabled: Boolean, onCli
 @Composable
 private fun Menu(a: RuntimeActivity, close: () -> Unit) {
     val s = a.session; val app = a.app
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp)) {
         Text(s.title.ifBlank { app.name }, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
         Text(sessionLine(app) + when (s.blocked) { 0 -> ""; 1 -> " · 1 request blocked"; else -> " · ${s.blocked} requests blocked" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), Arrangement.SpaceBetween) {
@@ -135,13 +144,16 @@ private fun LockedPane(name: String, unlock: () -> Unit) = Column(Modifier.fillM
 @Composable
 private fun TroublePane(t: Trouble, home: () -> Unit, retry: () -> Unit, settings: () -> Unit) = Column(
     Modifier.fillMaxSize().background(GoreeCloudTheme.colors.canvas).padding(32.dp), Arrangement.Center, Alignment.Start) {
-    Glyph(if (t is Trouble.Stopped) Glyphs.Shield else Glyphs.Warning, size = 36.dp, tint = if (t is Trouble.Stopped) GoreeCloudTheme.colors.negative else MaterialTheme.colorScheme.onSurfaceVariant)
+    Glyph(if (t is Trouble.Stopped) Glyphs.Refused else Glyphs.Warning, size = 36.dp, tint = if (t is Trouble.Stopped) GoreeCloudTheme.colors.negative else MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(18.dp))
     Text(t.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() }); Spacer(Modifier.height(8.dp))
     Text(t.detail, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.height(24.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (t is Trouble.Stopped) { GoreeExpressiveButton("Start page", home); GoreeExpressiveButton("App settings", settings, variant = GoreeButtonVariant.Tonal) }
-        else GoreeExpressiveButton("Try again", retry)
+        when {
+            t is Trouble.Stopped && t.fixInSettings -> { GoreeExpressiveButton("App settings", settings); GoreeExpressiveButton("Try again", home, variant = GoreeButtonVariant.Tonal) }
+            t is Trouble.Stopped -> GoreeExpressiveButton("Start page", home)
+            else -> GoreeExpressiveButton("Try again", retry)
+        }
     }
 }
 

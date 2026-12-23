@@ -20,8 +20,9 @@ import com.goreecloud.ui.material3.*
 import kotlinx.coroutines.launch
 
 @Composable
-fun EditScreen(host: LiteBrowserApp, app: LiteApp, spaces: List<String>, snack: SnackbarHostState, close: () -> Unit) {
+fun EditScreen(host: LiteBrowserApp, app: LiteApp, apps: List<LiteApp>, snack: SnackbarHostState, close: () -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope()
+    val spaces = apps.mapNotNull { it.space }.distinct()
     fun change(f: (LiteApp) -> LiteApp) = host.library.edit(app.id, f)
     var name by remember(app.id) { mutableStateOf(app.name) }
     var url by remember(app.id) { mutableStateOf(app.startUrl) }; var urlError by remember { mutableStateOf<String?>(null) }
@@ -95,7 +96,7 @@ fun EditScreen(host: LiteBrowserApp, app: LiteApp, spaces: List<String>, snack: 
         }
     }
     if (erase) {
-        val with = host.library.library.value.apps.filter { it.id != app.id && it.isolation == app.isolation && it.isolation != Isolation.OWN && (it.isolation != Isolation.SPACE || ProfileNames.spaceKey(it.space) == ProfileNames.spaceKey(app.space)) }
+        val with = apps.filter { it.id != app.id && it.isolation == app.isolation && it.isolation != Isolation.OWN && (it.isolation != Isolation.SPACE || ProfileNames.spaceKey(it.space) == ProfileNames.spaceKey(app.space)) }
         Confirm("Erase this session?", "You'll be signed out of ${(listOf(app.name) + with.map { it.name }).joinToString()}. Anything saved only on this phone is lost.", "Erase", { erase = false }) {
             if (app.isolation == Isolation.SHARED || Profiles.supported) Profiles.erase(ProfileNames.forApp(app, "")); scope.launch { snack.showSnackbar("Session erased") } }
     }

@@ -36,7 +36,11 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$apk" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" | grep -v DYNAMIC_RECEIVER | sort > actual.txt
           diff tests/permissions.txt actual.txt
-          sha256sum "$apk"; stat -c '%s bytes' "$apk"
+          sha256sum "$apk"; stat -c '%s bytes, debug' "$apk"
+      - name: Measure the shrunk build
+        run: |
+          gradle --no-daemon --max-workers=2 :app:assembleRelease
+          stat -c '%s bytes, release, unsigned' app/build/outputs/apk/release/*.apk
 
   device:
     runs-on: ubuntu-latest

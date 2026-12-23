@@ -1,7 +1,9 @@
 package com.goreecloud.litebrowser.runtime
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -17,7 +19,8 @@ import kotlin.coroutines.resume
 
 data class ProofLine(val label: String, val passed: Boolean)
 
-/** Every place that touches engine sessions. */
+/** Every place that touches engine sessions. Callers check [supported]; the runtime refuses to open without it. */
+@SuppressLint("RequiresFeature")
 object Profiles {
     val supported get() = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
 
@@ -75,7 +78,11 @@ object Profiles {
 
     private suspend fun WebView.open(url: String) = withTimeoutOrNull(8000) {
         suspendCancellableCoroutine { c ->
-            webViewClient = object : WebViewClient() { override fun onPageFinished(v: WebView, u: String?) { if (c.isActive) c.resume(Unit) } }
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(v: WebView, u: String?) { if (c.isActive) c.resume(Unit) }
+                // The control line then fails, so a crash reads as "not proven", never as a pass.
+                override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail) = true
+            }
             loadDataWithBaseURL(url, "<!doctype html><title>proof</title>", "text/html", "utf-8", null)
         }
     }

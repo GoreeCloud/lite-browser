@@ -39,7 +39,8 @@ import java.util.concurrent.atomic.AtomicInteger
 sealed interface Trouble {
     val title: String; val detail: String
     data class Offline(override val title: String, override val detail: String) : Trouble
-    data class Stopped(override val title: String, override val detail: String) : Trouble
+    /** [fixInSettings]: trying again can't help until something changes in this app's settings. */
+    data class Stopped(override val title: String, override val detail: String, val fixInSettings: Boolean = false) : Trouble
     data class Crashed(override val title: String, override val detail: String) : Trouble
 }
 
@@ -91,6 +92,7 @@ class RuntimeActivity : ComponentActivity() {
         app = found
         if (app.hideFromScreenshots || app.lock) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         nameTask()
         restored = savedInstanceState?.takeUnless { app.isolation == Isolation.BURNER }
         // Fails closed: without session support, a private app must not quietly open in the shared one.
@@ -260,7 +262,7 @@ class RuntimeActivity : ComponentActivity() {
             if (h == null || print == null) return handler.cancel()
             when (Pins.check(app, h, print)) {
                 PinCheck.MATCH -> handler.proceed()
-                PinCheck.CHANGED -> { handler.cancel(); session.trouble = Trouble.Stopped("$h has a different certificate", "It isn't the one you trusted. That happens after a renewal, and also when someone is intercepting the connection. If you renewed it, remove the old one in this app's settings.") }
+                PinCheck.CHANGED -> { handler.cancel(); session.trouble = Trouble.Stopped("$h has a different certificate", "It isn't the one you trusted. That happens after a renewal, and also when someone is intercepting the connection. If you renewed it, remove the old one in this app's settings.", fixInSettings = true) }
                 PinCheck.UNKNOWN -> {
                     if (!Pins.mayOffer(app, h) || session.certificate != null) { handler.cancel(); if (session.certificate == null && error.url == view.url) session.trouble = Trouble.Stopped("Couldn't verify $h", "Its certificate isn't trusted, so the page wasn't opened."); return }
                     session.certificate = CertificateAsk(h, print) { trust ->

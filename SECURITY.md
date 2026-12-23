@@ -27,6 +27,7 @@ Please report a vulnerability through [GitHub's private reporting](https://githu
 - **All lite apps share one Android app.** They have separate sessions, not separate Linux users. A flaw in the engine that escaped its sandbox could cross sessions. Separately installed apps, planned for 0.5, close that gap.
 - **It doesn't hide you from sites.** Two accounts in two sessions still share your IP address and device traits.
 - **The home network guard works on addresses, not DNS answers.** A public name that resolves to a private address isn't caught yet.
+- **It trusts certificate authorities you installed on your phone.** That's how many home servers work. It also means an authority installed by an employer or anyone else can read traffic.
 - **Engine updates come from your phone.** An outdated Android System WebView is an outdated browser. The Shield screen shows the version.
 - **WebView's Safe Browsing stays at the phone's default.** On phones with Google services it can check addresses with Google.
 

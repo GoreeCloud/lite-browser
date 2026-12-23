@@ -17,7 +17,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -38,14 +37,14 @@ fun AppIcon(host: LiteBrowserApp, app: LiteApp, size: Dp) {
 @Composable
 fun LibraryScreen(host: LiteBrowserApp, apps: List<LiteApp>, add: () -> Unit, edit: (String) -> Unit) {
     val context = LocalContext.current
-    var query by remember { mutableStateOf(TextFieldValue()) }
-    val q = query.text.trim()
+    var query by remember { mutableStateOf("") }
+    val q = query.trim()
     val shown = apps.filter { q.isEmpty() || it.name.contains(q, true) || it.startUrl.contains(q, true) || it.space?.contains(q, true) == true }
     val spaces = shown.groupBy { it.space.takeIf { _ -> it.isolation == Isolation.SPACE } }.toSortedMap(compareBy(nullsFirst(String.CASE_INSENSITIVE_ORDER)) { it })
     if (apps.isEmpty()) return Empty(add)
     LazyVerticalGrid(GridCells.Adaptive(84.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) { ScreenTitle("Lite Browser") { GoreeExpressiveButton("Add", add, leadingIcon = { Glyph(Glyphs.Add, size = 18.dp) }) } }
-        if (apps.size > 8 || q.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { GoreeExpressiveSearch(query, { query = it }, {}, "Search your apps", "Search", "Clear", Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) }
+        if (apps.size > 8 || q.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { FilterField(query, { query = it }, "Search your apps", Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) }
         if (shown.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text("Nothing matches “$q”.", Modifier.padding(4.dp, 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         spaces.forEach { (space, list) ->
             if (space != null) item(span = { GridItemSpan(maxLineSpan) }) { Text(space, Modifier.padding(start = 4.dp, top = 22.dp, bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }

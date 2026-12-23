@@ -17,6 +17,8 @@ It covers adding a site, tracker blocking, link cleaning, refused links, staying
 
 `tests/permissions.txt` lists every Android permission. CI fails if the app asks for one more.
 
+**Watch for:** on Android 16, the test tool sometimes can't read a page after a second navigation until the page is touched. The test nudges it. Check the same case with TalkBack on a real phone before calling it only a test problem.
+
 **Not covered yet:** real phones, tablets, TalkBack, large text, camera, microphone, location, downloads, passkeys, low memory, Android 9 to 14 and Android 17.
 
 | Document control | Value |

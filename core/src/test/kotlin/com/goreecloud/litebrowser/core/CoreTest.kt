@@ -144,6 +144,13 @@ class SiteReaderTest {
         val speck = tile(512, 16.0, 112.0).let { a -> { x: Int, y: Int -> if (x < 30 && y < 30) 255 else a(x, y) } }
         assertEquals(TileShape.Box(16, 16, 495, 495), TileShape.find(512, 512, speck))
     }
+    @Test fun approximateLocationIsNotAskedAgain() {
+        val both = listOf("COARSE", "FINE")
+        assertEquals(both, AndroidAsk.missing(both, true) { false })
+        assertEquals(emptyList<String>(), AndroidAsk.missing(both, true) { it == "COARSE" })
+        assertEquals(listOf("MIC"), AndroidAsk.missing(listOf("CAMERA", "MIC"), false) { it == "CAMERA" })
+        assertEquals(emptyList<String>(), AndroidAsk.missing(listOf("CAMERA", "MIC"), false) { true })
+    }
     @Test fun looseShapesHaveNoTile() {
         for (n in listOf(32, 48, 192, 512)) {
             assertNull("circle $n", TileShape.find(n, n, tile(n, 0.0, n / 2.0)))

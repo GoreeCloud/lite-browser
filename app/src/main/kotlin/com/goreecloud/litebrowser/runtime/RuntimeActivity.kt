@@ -322,12 +322,11 @@ class RuntimeActivity : ComponentActivity() {
     private fun decide(h: String, what: String, already: Boolean, permissions: List<String>, remember: LiteApp.(Grant) -> LiteApp, done: (Boolean) -> Unit) {
         fun held(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
         fun android() {
-            val missing = permissions.filterNot(::held)
-            // Approximate location alone is a valid answer; camera and microphone need everything asked for.
-            val enough = { if (what == "location") permissions.any(::held) else permissions.all(::held) }
-            if (missing.isEmpty()) return done(true)
-            afterPermission = { done(enough()) }
-            askAndroid.launch(missing.toTypedArray())
+            fun missing() = AndroidAsk.missing(permissions, anyIsEnough = what == "location", ::held)
+            val ask = missing()
+            if (ask.isEmpty()) return done(true)
+            afterPermission = { done(missing().isEmpty()) }
+            askAndroid.launch(ask.toTypedArray())
         }
         if (already) return android()
         if (session.site != null) return done(false)

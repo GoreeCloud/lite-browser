@@ -72,6 +72,10 @@ private fun Modifier.fadeOutBottom(canvas: Color) = drawWithContent {
     drawRect(Brush.verticalGradient(listOf(canvas.copy(alpha = 0f), canvas), size.height - h, size.height), Offset(0f, size.height - h), Size(size.width, h))
 }
 
+/** Keeps a full screen clear of the clock and, in landscape, of the camera. */
+@Composable
+fun Modifier.clearOfEdges() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+
 /** A thin edge, so a pale icon doesn't melt into the background. */
 @Composable
 fun Modifier.iconEdge(shape: Shape) = border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .12f), shape)

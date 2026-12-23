@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-dev.5 (unreleased, 2026-12-23)
+
+Found while testing on a OnePlus Nord N200 with Android 17.
+
+- An app's settings and the Add screen no longer scroll behind the clock, or under the camera in landscape
+- Choosing approximate location is respected. Lite Browser no longer asks again for the precise one
+
 ## 0.1.0-dev.4 (unreleased, 2026-12-23)
 
 - Icons with a clear margin around them now fill their tile, instead of shrinking onto a white square
@@ -40,13 +47,13 @@ First working slice.
 - Links that open a new window open in the same window.
 - Protected video (DRM) is refused.
 - Passkeys are untested.
-- With the three-button system navigation, choosing Dark in Lite Browser while the phone is light can leave the system buttons dim. Seen on the Android 15 emulator; not yet checked on a phone.
+- With the three-button system navigation, choosing Dark in Lite Browser while the phone is light can leave the system buttons dim. Seen on the Android 15 emulator. With gesture navigation on an Android 17 phone everything is readable.
 - The interface is English only and its text isn't in resource files yet.
 - Site grouping uses a short built-in list, not the full Public Suffix List. Two strangers on an unlisted shared host could be treated as one site for link handling. Session isolation is not affected.
 
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T03:45:00-06:00 |
+| Last edited | 2026-12-23T07:45:00-06:00 |

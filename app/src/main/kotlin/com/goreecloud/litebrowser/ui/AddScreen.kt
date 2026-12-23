@@ -54,7 +54,7 @@ fun AddScreen(host: LiteBrowserApp, start: String, spaces: List<String>, snack: 
     }
     LaunchedEffect(Unit) { if (start.isBlank()) focus.requestFocus() else look() }
 
-    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().clearOfEdges().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
         ScreenTitle("Add a site", close)
         Column(Modifier.padding(horizontal = 20.dp)) {
             OutlinedTextField(address, { address = it; error = null; preview = null }, Modifier.fillMaxWidth().focusRequester(focus), label = { Text("Address") }, placeholder = { Text("example.com or 192.168.1.20:8096") },

@@ -8,9 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
-import androidx.core.view.WindowCompat
 import com.goreecloud.litebrowser.runtime.Profiles
 import com.goreecloud.litebrowser.ui.Root
+import com.goreecloud.litebrowser.ui.matchSystemBars
 import com.goreecloud.ui.material3.GoreeCloudExpressiveTheme
 
 class MainActivity : ComponentActivity() {
@@ -21,14 +21,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         if (savedInstanceState == null) read(intent)
         // After the first frame: starting the engine must not slow the library down.
         window.decorView.postDelayed({ Profiles.sweep(host.library.library.value.apps.map { it.id }.toSet()) }, 1500)
         setContent {
             var theme by remember { mutableStateOf(host.library.theme) }
             val dark = when (theme) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
-            LaunchedEffect(dark) { WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
+            LaunchedEffect(dark) { matchSystemBars(dark) }
             GoreeCloudExpressiveTheme(customAccent = Color(0xFFC2410C), darkTheme = dark, reduceMotion = !android.animation.ValueAnimator.areAnimatorsEnabled()) {
                 Root(host, this, theme) { theme = it; host.library.theme = it }
             }

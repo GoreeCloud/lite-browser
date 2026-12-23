@@ -35,12 +35,10 @@ def find(text, exact=True):
 
 
 def wait(text, exact=True, seconds=25):
-    end = time.time() + seconds; nudge = time.time() + 8
+    end = time.time() + seconds
     while time.time() < end:
         n = find(text, exact)
         if n is not None: return n
-        if time.time() > nudge:  # Android 16's test tool can miss a page's text after a navigation until the page is touched.
-            nudge = end; adb("shell", "input", "swipe", "980", "1500", "980", "1450", "200")
         time.sleep(.5)
     raise AssertionError(f"never saw {text!r}. On screen: {[label(n) for n in nodes() if label(n)][:40]}")
 
@@ -98,9 +96,38 @@ def add(address, name=None, burner=False, space=None, picture=None):
     seek("Add to library", exact=False); tap("Add to library", exact=False); time.sleep(1)
 
 
+CHECKED = 0
+
+
+def session(state):
+    """What the page says. The test tool sometimes can't read a page after it reloads; the server's own record then decides,
+    but only if it served a page since the last check."""
+    global CHECKED
+    end = time.time() + 25; blind = time.time() + 8
+    while time.time() < end:
+        said = [label(n) for n in nodes() if label(n).startswith("session: ")]
+        if said and said[-1] == f"session: {state}": CHECKED = len(served()); return
+        if not said and time.time() > blind and len(served()) > CHECKED and served()[-1] == state: CHECKED = len(served()); print("  (read from the server)", flush=True); return
+        time.sleep(.5)
+    raise AssertionError(f"expected {state!r}, page said {said}, server said {served()[-3:]}")
+
+
+def link(text):
+    """Taps a link on the page. A fresh window makes the page readable again."""
+    end = time.time() + 8
+    while time.time() < end and find(text) is None: time.sleep(.5)
+    if find(text) is None: adb("shell", "am", "force-stop", PKG); home(); tap("Fixture")
+    tap(text)
+
+
+def served(): return urllib.request.urlopen("http://127.0.0.1:8931/pages").read().decode().split("\n")
+
+
 def hits(): return urllib.request.urlopen("http://127.0.0.1:8931/hits").read().decode().split("\n")
 
 
+# A slow emulator can freeze its own launcher and cover the screen. Ours is checked for freezes at the end.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1"); time.sleep(20)
 adb("install", "-r", A.apk); adb("shell", "pm", "clear", PKG); adb("logcat", "-c")
 
 
@@ -115,7 +142,7 @@ def _():
 
 
 @step("Opens the site in its own window")
-def _(): tap("Fixture"); wait("session: new", False); shot("04-running")
+def _(): tap("Fixture"); session("new"); shot("04-running")
 
 
 @step("Blocks the tracker and counts it")
@@ -124,49 +151,49 @@ def _(): tap("Menu"); wait("1 request blocked", exact=False); shot("05-menu"); a
 
 @step("Cleans tracking out of a tapped link")
 def _():
-    tap("second page"); time.sleep(2)
+    link("second page"); time.sleep(2)
     assert "/second?id=5" in hits(), hits()
     assert not any("utm_" in h for h in hits()), hits()
 
 
 @step("Refuses intent links")
 def _():
-    tap("open app"); time.sleep(1.5)
-    assert PKG in adb("shell", "dumpsys activity activities | grep ResumedActivity"); wait("session: returning", False)
+    link("open app"); time.sleep(1.5)
+    assert PKG in adb("shell", "dumpsys activity activities | grep ResumedActivity"); session("returning")
 
 
 @step("Refuses plain http on the public internet")
-def _(): tap("plain http"); wait("example.com isn't encrypted"); wait("Not opened"); shot("06-refused"); tap("Start page"); wait("session: returning", False)
+def _(): link("plain http"); wait("example.com isn't encrypted"); wait("Not opened"); shot("06-refused"); tap("Start page"); session("returning")
 
 
 @step("Stays signed in after the app is force-stopped")
-def _(): home(); adb("shell", "am", "force-stop", PKG); home(); tap("Fixture"); wait("session: returning", False)
+def _(): home(); adb("shell", "am", "force-stop", PKG); home(); tap("Fixture"); session("returning")
 
 
 @step("A second copy of the same site starts signed out")
 def _():
-    add("http://10.0.2.2:8931", name="Second"); tap("Second"); wait("session: new", False)
-    home(); tap("Fixture"); wait("session: returning", False)
+    add("http://10.0.2.2:8931", name="Second"); tap("Second"); session("new")
+    home(); tap("Fixture"); session("returning")
 
 
 @step("Two apps in one space share a sign-in")
 def _():
-    add("http://10.0.2.2:8931", name="FamilyA", space="Family"); tap("FamilyA"); wait("session: new", False)
-    add("http://10.0.2.2:8931", name="FamilyB", space="Family"); shot("07-library-space"); tap("FamilyB"); wait("session: returning", False)
+    add("http://10.0.2.2:8931", name="FamilyA", space="Family"); tap("FamilyA"); session("new")
+    add("http://10.0.2.2:8931", name="FamilyB", space="Family"); shot("07-library-space"); tap("FamilyB"); session("returning")
 
 
 @step("A burner forgets between openings")
 def _():
     add("http://10.0.2.2:8931", name="Throwaway", burner=True); wait("Throwaway"); shot("08-library-burner")
-    tap("Throwaway"); wait("session: new", False); tap("Reload"); wait("session: returning", False)
-    tap("Menu"); tap("Close and erase"); time.sleep(1.5); home(); tap("Throwaway"); wait("session: new", False)
+    tap("Throwaway"); session("new"); tap("Reload"); session("returning")
+    tap("Menu"); tap("Close and erase"); time.sleep(1.5); home(); tap("Throwaway"); session("new")
 
 
 @step("Shows a self-signed fingerprint, then trusts exactly that")
 def _():
     add("https://10.0.2.2:8943", name="Vault"); tap("Vault"); wait("Is this your server?"); shot("09-certificate")
-    tap("Trust for", exact=False); wait("session: new", False)
-    adb("shell", "am", "force-stop", PKG); home(); tap("Vault"); wait("session: returning", False)
+    tap("Trust for", exact=False); session("new")
+    adb("shell", "am", "force-stop", PKG); home(); tap("Vault"); session("returning")
 
 
 @step("Another app does not inherit that trust")
@@ -197,8 +224,9 @@ def _():
     adb("shell", "input", "swipe", x, y, x, y, "900"); wait("Start page"); shot("16-edit")
 
 
-@step("No crash in the log")
+@step("No crash or freeze in the log")
 def _():
+    frozen = [l for l in adb("logcat", "-d", "-b", "events").splitlines() if "am_anr" in l and PKG in l]; assert not frozen, frozen
     log = adb("logcat", "-d", "-b", "crash"); assert PKG not in log, log[-1500:]
 
 

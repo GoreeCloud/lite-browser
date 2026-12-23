@@ -6,6 +6,7 @@
 import http.server, os, ssl, struct, subprocess, sys, tempfile, threading, zlib
 
 HITS = []
+PAGES = []
 
 
 def png(size=192, rgb=(15, 118, 110)):
@@ -35,8 +36,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             kind, body = "image/png", ICON
         elif self.path == "/hits":
             kind, body = "text/plain", "\n".join(HITS).encode()
+        elif self.path == "/pages":
+            kind, body = "text/plain", "\n".join(PAGES).encode()
         else:
             seen = "returning" if "seen=1" in self.headers.get("Cookie", "") else "new"
+            if "wv" in self.headers.get("User-Agent", ""): PAGES.append(seen)  # the app itself, not its site reader
             kind, body = "text/html", PAGE.format(seen=seen).encode()
             extra = [("Set-Cookie", "seen=1; Max-Age=86400; Path=/")]
         self.send_response(200)

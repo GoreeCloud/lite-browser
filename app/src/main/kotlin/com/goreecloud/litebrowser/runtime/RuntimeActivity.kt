@@ -32,6 +32,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.goreecloud.litebrowser.LiteBrowserApp
 import com.goreecloud.litebrowser.core.*
+import com.goreecloud.litebrowser.ui.matchSystemBars
 import com.goreecloud.ui.material3.GoreeCloudExpressiveTheme
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
@@ -92,7 +93,6 @@ class RuntimeActivity : ComponentActivity() {
         app = found
         if (app.hideFromScreenshots || app.lock) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
-        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         nameTask()
         restored = savedInstanceState?.takeUnless { app.isolation == Isolation.BURNER }
         // Fails closed: without session support, a private app must not quietly open in the shared one.
@@ -100,7 +100,7 @@ class RuntimeActivity : ComponentActivity() {
         host.library.edit(app.id) { it.copy(lastOpenedAt = System.currentTimeMillis()) }
         setContent {
             val dark = when (host.library.theme) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
-            LaunchedEffect(dark) { WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
+            LaunchedEffect(dark) { matchSystemBars(dark) }
             GoreeCloudExpressiveTheme(customAccent = Color(app.accent ?: 0xFFC2410C.toInt()), darkTheme = dark) { RuntimeScreen(this) }
         }
         if (app.lock) askUnlock() else session.unlocked = true

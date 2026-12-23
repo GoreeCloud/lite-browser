@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.4 (unreleased, 2026-12-23)
+
+- Icons with a clear margin around them now fill their tile, instead of shrinking onto a white square
+
 ## 0.1.0-dev.3 (unreleased, 2026-12-23)
 
 - Pale icons have a thin edge, so they stand out from the background
@@ -43,6 +47,6 @@ First working slice.
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T02:50:00-06:00 |
+| Last edited | 2026-12-23T03:45:00-06:00 |

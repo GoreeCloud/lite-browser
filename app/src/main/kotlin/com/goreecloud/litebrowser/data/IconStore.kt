@@ -41,7 +41,24 @@ class IconStore(context: Context) {
             return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
         }
 
-        fun render(icon: Bitmap?, name: String, accent: Int?): Bitmap {
+        /** Drops an empty margin, so a tile drawn a little inside its canvas still counts as a full tile. */
+        private fun trim(b: Bitmap): Bitmap {
+            val row = IntArray(b.width)
+            var left = b.width; var right = -1; var top = -1; var bottom = -1
+            for (y in 0 until b.height) {
+                b.getPixels(row, 0, b.width, 0, y, b.width, 1)
+                val first = row.indexOfFirst { Color.alpha(it) > 127 }
+                if (first < 0) continue
+                left = minOf(left, first); right = maxOf(right, row.indexOfLast { Color.alpha(it) > 127 })
+                if (top < 0) top = y
+                bottom = y
+            }
+            val w = right - left + 1; val h = bottom - top + 1
+            return if (right < 0 || w < 8 || h < 8 || (w == b.width && h == b.height)) b else Bitmap.createBitmap(b, left, top, w, h)
+        }
+
+        fun render(source: Bitmap?, name: String, accent: Int?): Bitmap {
+            val icon = source?.let(::trim)
             val out = createBitmap(PX, PX)
             val c = Canvas(out)
             val color = accent ?: fallback(name)
@@ -56,7 +73,7 @@ class IconStore(context: Context) {
                 return out
             }
             // Sampled a third of the way along each side: true for squares and rounded squares, false for circles and loose shapes.
-            val edge = listOf(.33f, .67f).flatMap { t -> listOf(t to .01f, t to .99f, .01f to t, .99f to t) }.map { (x, y) -> icon.getPixel((x * (icon.width - 1)).toInt(), (y * (icon.height - 1)).toInt()) }
+            val edge = listOf(.33f, .67f).flatMap { t -> listOf(t to .03f, t to .97f, .03f to t, .97f to t) }.map { (x, y) -> icon.getPixel((x * (icon.width - 1)).toInt(), (y * (icon.height - 1)).toInt()) }
             val solid = edge.all { Color.alpha(it) > 250 }
             // Solid artwork fills the mask and its own edge colour continues outward: no white frame.
             c.drawColor(if (solid) edge[0] else if (accent != null && !light(accent)) 0xFFFFFFFF.toInt() else 0xFFFAFAF9.toInt())

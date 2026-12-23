@@ -39,11 +39,13 @@ To drive the app on a disposable emulator, see [docs/TESTING.md](docs/TESTING.md
 ## Find your way around
 
 - [Architecture](docs/ARCHITECTURE.md): modules, sessions, and why there will be two engines
-- [Roadmap](docs/ROADMAP.md): milestones and what each one has to prove
-- [Competitors](docs/COMPETITORS.md): what Hermit, Peel, Wrappli and Native Alpha do, and what their users complain about
+- [Implemented features](docs/IMPLEMENTED%20FEATURES.md): what works, and how each part was tested
+- [Planned features](docs/PLANNED%20FEATURES.md) and the [roadmap](docs/ROADMAP.md): what comes next and what it has to prove
+- [Integrations](docs/INTEGRATIONS.md): what connects to GoreeCloud, and what doesn't yet
+- [Competitive objectives](docs/COMPETITIVE-OBJECTIVES.md): what Hermit, Peel, Wrappli and Native Alpha do, and what their users complain about
 - [Security and privacy](SECURITY.md)
 - [Help](docs/HELP.md)
-- [Changelog and known issues](CHANGELOG.md)
+- [Changelog and known issues](docs/CHANGELOGS.md)
 
 ## License
 
@@ -52,6 +54,6 @@ To drive the app on a disposable emulator, see [docs/TESTING.md](docs/TESTING.md
 | Document control | Value |
 | --- | --- |
 | Status | Development preview |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-22T21:20:00-06:00 |
+| Last edited | 2026-12-23T01:00:00-06:00 |

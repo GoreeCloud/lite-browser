@@ -21,11 +21,11 @@ It covers adding a site, tracker blocking, link cleaning, refused links, staying
 
 **Watch for:** the test tool sometimes can't read a page's text after it reloads, although the page is on screen. The test then checks the server's own record and says so. TalkBack may be affected in the same way, so check that on a real phone.
 
-**Not covered yet:** real phones, tablets, TalkBack, large text, camera, microphone, location, downloads, passkeys, low memory, Android 9 to 14 and Android 17.
+**Not covered yet:** a full pass on a real phone, tablets, TalkBack, large text, camera, microphone, location, downloads, passkeys, low memory, Android 9 to 14 and Android 17.
 
 | Document control | Value |
 | --- | --- |
 | Status | Active |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-22T21:20:00-06:00 |
+| Last edited | 2026-12-23T01:00:00-06:00 |

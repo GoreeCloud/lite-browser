@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-dev.6 (unreleased, 2026-12-23)
+
+- Location works the first time a site asks. Before, Lite Browser asked a second time by itself while the page was waiting, and the page gave up
+- "Allow once" for location lasts until you leave or reload the page
+
 ## 0.1.0-dev.5 (unreleased, 2026-12-23)
 
 Found while testing on a OnePlus Nord N200 with Android 17.
@@ -54,6 +59,6 @@ First working slice.
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T07:45:00-06:00 |
+| Last edited | 2026-12-23T08:10:00-06:00 |

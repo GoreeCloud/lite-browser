@@ -19,6 +19,7 @@ First working slice.
 - Links that open a new window open in the same window.
 - Protected video (DRM) is refused.
 - Passkeys are untested.
+- With the three-button system navigation, choosing Dark in Lite Browser while the phone is light can leave the system buttons dim. Seen on the Android 15 emulator; not yet checked on a phone.
 - The interface is English only and its text isn't in resource files yet.
 - Site grouping uses a short built-in list, not the full Public Suffix List. Two strangers on an unlisted shared host could be treated as one site for link handling. Session isolation is not affected.
 

@@ -21,7 +21,12 @@ def nodes():
     for _ in range(6):
         out = adb("exec-out", "uiautomator", "dump", "/dev/tty", check=False)
         m = re.search(r"<\?xml.*</hierarchy>", out, re.S)
-        if m: return list(ET.fromstring(m.group(0)).iter("node"))
+        if m:
+            seen = list(ET.fromstring(m.group(0)).iter("node"))
+            # Another app's freeze dialog, usually the emulator's launcher. Ours would be reported, not dismissed.
+            stuck = [n for n in seen if "isn't responding" in label(n) and "Lite Browser" not in label(n)]; go = [n for n in seen if label(n) == "Wait"]
+            if not (stuck and go): return seen
+            print("  (dismissed:", label(stuck[0]) + ")", flush=True); press(go[0]); time.sleep(4)
         time.sleep(.7)
     return []
 
@@ -128,6 +133,7 @@ def hits(): return urllib.request.urlopen("http://127.0.0.1:8931/hits").read().d
 
 # A slow emulator can freeze its own launcher and cover the screen. Ours is checked for freezes at the end.
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1"); time.sleep(20)
+for _ in range(4): nodes(); time.sleep(5)
 adb("install", "-r", A.apk); adb("shell", "pm", "clear", PKG); adb("logcat", "-c")
 
 

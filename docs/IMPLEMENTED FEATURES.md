@@ -27,7 +27,7 @@
 | Says why when the home screen app can't take icons | On the phone |
 | Home screen icon, Recents icon, screen lock | Built |
 | Camera, microphone, upload, download with the sign-in, full screen | On the phone |
-| Location | The questions work on the phone. No position arrived within 20 seconds, indoors with approximate location, so the result is open |
+| Location | On the phone, with approximate location. Needs version 0.1.0-dev.6 for the first request |
 | Find, HTTP sign-in | Built |
 | Save a backup | On the phone. The file holds settings only, no sign-ins |
 | Restore a backup | Built; its rules are unit tested, the file picker is not tried |
@@ -41,6 +41,6 @@
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T07:50:00-06:00 |
+| Last edited | 2026-12-23T08:10:00-06:00 |

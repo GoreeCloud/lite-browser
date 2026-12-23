@@ -6,7 +6,7 @@ Lite Browser is my native Android web app manager, runtime and launcher. I give 
 
 It is free and open source. There are no ads, no accounts, no analytics, no subscriptions and nothing to unlock.
 
-> **Development preview, 0.1.0-dev.5.** It builds and runs, and its tests drive the real app on Android 15 and 16 emulators. The shrunk build is 3.1 MB. It has not been released.
+> **Development preview, 0.1.0-dev.6.** It builds and runs, and its tests drive the real app on Android 15 and 16 emulators. The shrunk build is 3.1 MB. It has not been released.
 
 ## What works today
 
@@ -54,6 +54,6 @@ To drive the app on a disposable emulator, see [docs/TESTING.md](docs/TESTING.md
 | Document control | Value |
 | --- | --- |
 | Status | Development preview |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T07:45:00-06:00 |
+| Last edited | 2026-12-23T08:10:00-06:00 |

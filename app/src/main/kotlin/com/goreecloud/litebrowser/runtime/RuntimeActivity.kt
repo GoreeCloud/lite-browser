@@ -60,6 +60,8 @@ class Session {
     var certificate by mutableStateOf<CertificateAsk?>(null)
     var signIn by mutableStateOf<SignInAsk?>(null)
     var site by mutableStateOf<SiteAsk?>(null)
+    /** The host that may use your location until this page is left or reloaded. */
+    var locationHost: String? = null
     var fullscreen by mutableStateOf<View?>(null)
     var unlocked by mutableStateOf(false)
     var finding by mutableStateOf(false)
@@ -241,7 +243,7 @@ class RuntimeActivity : ComponentActivity() {
             }
         }
 
-        override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) { session.url = url; session.progress = 5; session.matches = ""; refresh(view) }
+        override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) { session.url = url; session.progress = 5; session.matches = ""; session.locationHost = null; refresh(view) }
         override fun onPageFinished(view: WebView, url: String) { session.progress = 100; Profiles.cookies(profile).flush(); refresh(view) }
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) { session.url = url; refresh(view) }
         private fun refresh(v: WebView) { session.canBack = v.canGoBack(); session.canForward = v.canGoForward() }
@@ -313,8 +315,11 @@ class RuntimeActivity : ComponentActivity() {
         override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
             val h = Address.hostOf(origin).orEmpty()
             if (!Scope.owns(app, h) || app.location == Grant.DENY) return callback.invoke(origin, false, false)
-            decide(h, "location", app.location == Grant.ALLOW, listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION),
-                remember = { g -> copy(location = g) }) { ok -> callback.invoke(origin, ok, false) }
+            val android = listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+            // Android's own question pauses the page, and the engine then asks us again for the request it is still waiting on.
+            if (session.locationHost == h) return callback.invoke(origin, android.any { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }, false)
+            decide(h, "location", app.location == Grant.ALLOW, android,
+                remember = { g -> copy(location = g) }) { ok -> if (ok) session.locationHost = h; callback.invoke(origin, ok, false) }
         }
     }
 

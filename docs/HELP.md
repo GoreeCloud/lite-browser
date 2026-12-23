@@ -16,6 +16,8 @@
 
 **There's no "Add to home screen".** Your home screen app doesn't accept icons from other apps. Open the site from the library, or use a home screen app that allows it.
 
+**A site can't use my camera, microphone or location.** Android's web engine offers them only to encrypted sites. A home server on plain `http` can't use them, whatever you allow. Give it a certificate.
+
 **An app shows a letter instead of its logo.** Long-press it in the library, open its settings and tap "Get the icon again". If the letter stays, the site doesn't offer a logo Lite Browser can read.
 
 **What's in a backup?** Your apps and their settings, as readable text. That includes server addresses, so keep it somewhere private. Sign-ins aren't in it.
@@ -23,6 +25,6 @@
 | Document control | Value |
 | --- | --- |
 | Status | Active |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-22T21:20:00-06:00 |
+| Last edited | 2026-12-23T08:10:00-06:00 |

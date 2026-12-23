@@ -34,6 +34,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             kind, body = "application/manifest+json", b'{"name":"Fixture Media Server","short_name":"Fixture","start_url":"/","theme_color":"#0f766e","icons":[{"src":"/icon.png","sizes":"192x192"}]}'
         elif self.path == "/icon.png":
             kind, body = "image/png", ICON
+        elif self.path == "/where/":
+            kind, body = "text/html", b'''<!doctype html><title>Where</title><p id="o">idle<p><button style="font-size:22px;padding:16px" onclick="o.textContent='asking';navigator.geolocation.getCurrentPosition(()=>o.textContent='found',e=>o.textContent='gave up '+e.code,{timeout:60000})">Find me</button>'''
         elif self.path == "/svg/":
             kind, body = "text/html", b'<!doctype html><title>Vector</title><link rel="icon" type="image/svg+xml" href="logo.svg"><p>vector'
         elif self.path == "/svg/logo.svg":  # A rounded tile with a clear margin, like most GoreeCloud icons, plus things an icon must never do.

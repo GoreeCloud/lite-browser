@@ -188,6 +188,15 @@ def _():
     add("http://10.0.2.2:8931", name="FamilyB", space="Family"); shot("07-library-space"); tap("FamilyB"); session("returning")
 
 
+@step("Asks for location once, not twice")
+def _():
+    # Browsers offer location only to encrypted sites and to this device itself, so the server is reached as 127.0.0.1.
+    adb("reverse", "tcp:8931", "tcp:8931")
+    for p in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"): adb("shell", "pm", "revoke", PKG, f"android.permission.{p}", check=False)
+    add("http://127.0.0.1:8931/where/"); tap("Where"); tap("Find me"); tap("Allow once"); tap("ONLY THIS TIME"); time.sleep(5); shot("08-location")
+    assert not named("Allow once"), "asked a second time for the same request"
+
+
 @step("Draws an SVG logo, safely")
 def _():
     add("http://10.0.2.2:8931/svg/"); x1, y1, x2, _y = map(int, re.findall(r"\d+", wait("Vector").get("bounds"))); shot("08-svg")

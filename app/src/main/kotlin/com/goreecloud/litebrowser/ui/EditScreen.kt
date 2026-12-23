@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.goreecloud.litebrowser.LiteBrowserApp
 import com.goreecloud.litebrowser.core.*
 import com.goreecloud.litebrowser.data.Shortcuts
+import com.goreecloud.litebrowser.data.SiteInspector
 import com.goreecloud.litebrowser.runtime.Profiles
 import com.goreecloud.ui.material3.*
 import kotlinx.coroutines.launch
@@ -28,7 +29,7 @@ fun EditScreen(host: LiteBrowserApp, app: LiteApp, apps: List<LiteApp>, snack: S
     var url by remember(app.id) { mutableStateOf(app.startUrl) }; var urlError by remember { mutableStateOf<String?>(null) }
     var hosts by remember(app.id) { mutableStateOf(app.extraHosts.joinToString(", ")) }; var hostsError by remember { mutableStateOf<String?>(null) }
     var isolation by remember(app.id) { mutableStateOf(app.isolation) }; var space by remember(app.id) { mutableStateOf(app.space.orEmpty()) }
-    var erase by remember { mutableStateOf(false) }; var remove by remember { mutableStateOf(false) }
+    var fetching by remember { mutableStateOf(false) }; var erase by remember { mutableStateOf(false) }; var remove by remember { mutableStateOf(false) }
     val ownProfile = ProfileNames.OWN + app.id
     fun leave() { Shortcuts.refresh(context, host.library.find(app.id) ?: app, host.icons); close() }
 
@@ -90,6 +91,16 @@ fun EditScreen(host: LiteBrowserApp, app: LiteApp, apps: List<LiteApp>, snack: S
 
             GroupTitle("Manage")
             if (Shortcuts.canPin(context)) ActionRow(Glyphs.Pin, "Add to home screen") { Shortcuts.pin(context, app, host.icons) }
+            else Text(NO_PINNING, Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ActionRow(Glyphs.Reload, if (fetching) "Getting the icon" else "Get the icon again", detail = "Reads it from ${app.host}") {
+                if (!fetching) scope.launch {
+                    fetching = true
+                    val found = SiteInspector.inspect(context, Address.parse(app.startUrl) as AddressResult.Ok)
+                    if (found.icon != null) { host.icons.save(app.id, found.icon); change { it.copy(accent = found.accent ?: it.accent) } }
+                    fetching = false
+                    snack.showSnackbar(if (found.icon != null) "Icon updated" else "${app.host} didn't offer an icon")
+                }
+            }
             if (app.isolation != Isolation.BURNER) ActionRow(Glyphs.Trash, when (app.isolation) { Isolation.SPACE -> "Erase the ${app.space} session"; Isolation.SHARED -> "Erase the shared session"; else -> "Erase sign-in and data" }) { erase = true }
             ActionRow(Glyphs.Close, "Remove ${app.name}", MaterialTheme.colorScheme.error) { remove = true }
             Spacer(Modifier.height(40.dp))

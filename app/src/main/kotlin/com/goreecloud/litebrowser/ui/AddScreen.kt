@@ -48,7 +48,7 @@ fun AddScreen(host: LiteBrowserApp, start: String, spaces: List<String>, snack: 
             is AddressResult.Rejected -> error = r.reason
             is AddressResult.Ok -> if (Address.isHttp(r.url) && !Address.isPrivateHost(r.host)) error = "${r.host} needs https. Plain http only works for servers on your own network" else {
                 error = null; busy = true; keys.clearFocus()
-                scope.launch { val p = SiteInspector.inspect(r); preview = p; name = p.name; busy = false }
+                scope.launch { val p = SiteInspector.inspect(context, r); preview = p; name = p.name; busy = false }
             }
         }
     }
@@ -91,12 +91,17 @@ fun AddScreen(host: LiteBrowserApp, start: String, spaces: List<String>, snack: 
                 }
                 if (Shortcuts.canPin(context)) { GoreeExpressiveButton("Add to home screen", { create(true) }, Modifier.fillMaxWidth(), enabled = ready); Spacer(Modifier.height(10.dp))
                     GoreeExpressiveButton("Add to library only", { create(false) }, Modifier.fillMaxWidth(), GoreeButtonVariant.Quiet, ready)
-                } else GoreeExpressiveButton("Add to library", { create(false) }, Modifier.fillMaxWidth(), enabled = ready)
+                } else {
+                    GoreeExpressiveButton("Add to library", { create(false) }, Modifier.fillMaxWidth(), enabled = ready)
+                    Text(NO_PINNING, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             Spacer(Modifier.height(24.dp))
         }
     }
 }
+
+const val NO_PINNING = "Your home screen app doesn't accept icons from other apps, so open this from your library. A different home screen app may allow it."
 
 @Composable
 fun IsolationPicker(value: Isolation, space: String, spaces: List<String>, set: (Isolation) -> Unit, setSpace: (String) -> Unit) = Column {

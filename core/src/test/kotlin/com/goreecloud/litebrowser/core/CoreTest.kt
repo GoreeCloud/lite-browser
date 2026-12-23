@@ -117,7 +117,7 @@ class SiteReaderTest {
             <link href="m.json" rel="manifest"><link rel="icon" href="x.svg"><link rel="apple-touch-icon" href="javascript:alert(1)"></head>""", page)
         assertEquals("Home & Away", f.name); assertEquals(0xFF00AAFF.toInt(), f.accent)
         assertEquals("https://media.example.org/web/m.json", f.manifestUrl)
-        assertEquals(listOf(IconRef("https://media.example.org/f.png", 48)), f.icons)
+        assertEquals(listOf(IconRef("https://media.example.org/f.png", 48), IconRef("https://media.example.org/web/x.svg", 512, vector = true)), f.icons)
     }
     @Test fun manifestCannotMoveTheAppToAnotherOrigin() {
         val json = """{"name":"Media Server","short_name":"Media","start_url":"https://evil.net/","icons":[{"src":"/i.png","sizes":"192x192","purpose":"maskable"},{"src":5},7]}"""
@@ -125,6 +125,12 @@ class SiteReaderTest {
         assertNull(f.startUrl); assertEquals("Media", f.name); assertEquals(1, f.icons.size)
         assertEquals("https://media.example.org/web/app", SiteReader.fromManifest("""{"start_url":"app"}""", page + "m.json", page)!!.startUrl)
         assertNull(SiteReader.fromManifest("not json", page, page)); assertNull(SiteReader.fromManifest("[]", page, page))
+    }
+    @Test fun usesVectorArtworkWhenItIsAllThereIs() {
+        val f = SiteReader.fromManifest("""{"icons":[{"src":"./brand/logo.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},{"src":"m.svg","purpose":"monochrome"}]}""", page + "m.json", page)!!
+        assertEquals(listOf(IconRef("https://media.example.org/web/brand/logo.svg", 512, vector = true)), f.icons)
+        assertTrue(SiteReader.rank(f.icons + IconRef("small.png", 32)).first().vector)
+        assertFalse(SiteReader.rank(f.icons + IconRef("sharp.png", 192)).first().vector)
     }
     @Test fun picksLauncherSizedArtwork() = assertEquals(192,
         SiteReader.rank(listOf(IconRef("a", 16), IconRef("b", 192), IconRef("c", 2048))).first().size)

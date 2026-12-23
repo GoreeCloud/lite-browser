@@ -14,6 +14,10 @@
 
 **I chose "Nothing" for the window style. How do I get back?** Swipe back to leave the page, then long-press its icon in the library.
 
+**There's no "Add to home screen".** Your home screen app doesn't accept icons from other apps. Open the site from the library, or use a home screen app that allows it.
+
+**An app shows a letter instead of its logo.** Long-press it in the library, open its settings and tap "Get the icon again". If the letter stays, the site doesn't offer a logo Lite Browser can read.
+
 **What's in a backup?** Your apps and their settings, as readable text. That includes server addresses, so keep it somewhere private. Sign-ins aren't in it.
 
 | Document control | Value |

@@ -1,5 +1,6 @@
 package com.goreecloud.litebrowser.data
 
+import android.content.Context
 import android.graphics.Bitmap
 import com.goreecloud.litebrowser.core.*
 import kotlinx.coroutines.Dispatchers
@@ -16,26 +17,26 @@ enum class Note { SECURE, PRIVATE_HTTP, NEEDS_CERTIFICATE, UNREACHABLE }
 object SiteInspector {
     private class Page(val url: String, val body: ByteArray, val type: String)
 
-    suspend fun inspect(address: AddressResult.Ok): Preview = withContext(Dispatchers.IO) {
-        try { read(address.url) } catch (e: SSLException) {
-            if (address.schemeGuessed && Address.isPrivateHost(address.host)) runCatching { read(address.url.replaceFirst("https:", "http:")) }.getOrNull()?.let { return@withContext it }
+    suspend fun inspect(context: Context, address: AddressResult.Ok): Preview = withContext(Dispatchers.IO) {
+        try { read(context, address.url) } catch (e: SSLException) {
+            if (address.schemeGuessed && Address.isPrivateHost(address.host)) runCatching { read(context, address.url.replaceFirst("https:", "http:")) }.getOrNull()?.let { return@withContext it }
             bare(address, Note.NEEDS_CERTIFICATE)
         } catch (e: IOException) {
-            if (address.schemeGuessed && Address.isPrivateHost(address.host)) runCatching { read(address.url.replaceFirst("https:", "http:")) }.getOrNull()?.let { return@withContext it }
+            if (address.schemeGuessed && Address.isPrivateHost(address.host)) runCatching { read(context, address.url.replaceFirst("https:", "http:")) }.getOrNull()?.let { return@withContext it }
             bare(address, Note.UNREACHABLE)
         }
     }
 
     private fun bare(a: AddressResult.Ok, note: Note) = Preview(a.url, a.host, a.host.removePrefix("www."), null, null, note)
 
-    private fun read(url: String): Preview {
+    private suspend fun read(context: Context, url: String): Preview {
         val page = get(url, 768_000)
         val html = if (page.type.contains("html")) page.body.toString(Charsets.UTF_8) else ""
         val head = SiteReader.fromHtml(html, page.url)
         val manifest = head.manifestUrl?.let { m -> runCatching { SiteReader.fromManifest(get(m, 256_000).body.toString(Charsets.UTF_8), m, page.url) }.getOrNull() }
         val facts = SiteReader.merge(head, manifest)
         val fallback = IconRef(Address.originOf(page.url) + "/favicon.ico", 32)
-        val icon = (SiteReader.rank(facts.icons).take(4) + fallback).firstNotNullOfOrNull { ref -> runCatching { IconStore.decode(get(ref.url, 2_000_000).body) }.getOrNull() }
+        val icon = (SiteReader.rank(facts.icons).take(4) + fallback).firstNotNullOfOrNull { ref -> runCatching { get(ref.url, 2_000_000).body }.getOrNull()?.let { if (SvgIcons.isSvg(it)) SvgIcons.render(context, it) else IconStore.decode(it) } }
         val host = Address.hostOf(page.url)!!
         return Preview(CleanLinks.clean(facts.startUrl ?: page.url), host, facts.name ?: host.removePrefix("www."), facts.accent, icon,
             if (Address.isHttp(page.url)) Note.PRIVATE_HTTP else Note.SECURE)

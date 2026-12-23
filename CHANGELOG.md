@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-dev.2 (unreleased)
+
+Found on the first real phone.
+
+- Sites that only offer an SVG logo now get their icon instead of a letter
+- "Get the icon again" in an app's settings
+- Says why when your home screen app can't take icons, instead of hiding the button
+- Clearer wording for restoring a backup
+
 ## 0.1.0-dev.1 (unreleased)
 
 First working slice.

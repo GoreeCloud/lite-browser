@@ -29,7 +29,7 @@ import com.goreecloud.ui.material3.*
 
 @Composable
 fun AppIcon(host: LiteBrowserApp, app: LiteApp, size: Dp) {
-    val tile = remember(app.id, app.name, app.accent) { host.icons.tile(app).asImageBitmap() }
+    val tile = remember(app.id, app.name, app.accent, host.icons.revision) { host.icons.tile(app).asImageBitmap() }
     // The tile carries a launcher's 18 dp bleed on each side; crop it away here.
     Box(Modifier.size(size).clip(RoundedCornerShape(size * .28f))) { Image(tile, null, Modifier.requiredSize(size * 1.5f), contentScale = ContentScale.Crop) }
 }

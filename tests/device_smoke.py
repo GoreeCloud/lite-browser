@@ -92,7 +92,9 @@ def add(address, name=None, burner=False, space=None, picture=None):
     if burner: seek("Burner"); tap("Burner")
     if space:
         seek("In a space"); tap("In a space"); wait("Space name")
-        press([n for n in nodes() if n.get("class") == "android.widget.EditText"][-1]); adb("shell", "input", "text", space); time.sleep(.5); hide_keyboard()
+        field = [n for n in nodes() if n.get("class") == "android.widget.EditText"][-1]
+        if field.get("text") != space:  # The last space you used is already filled in.
+            press(field); adb("shell", "input", "text", space); time.sleep(.5); hide_keyboard()
     seek("Add to library", exact=False); tap("Add to library", exact=False); time.sleep(1)
 
 

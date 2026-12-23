@@ -9,6 +9,8 @@ python3 tests/device_smoke.py --serial emulator-5580 \
   --apk app/build/outputs/apk/debug/app-debug.apk --shots shots/
 ```
 
+CI runs the same test on the `preview` build: the shrunk release code, signed with a throwaway key and named `com.goreecloud.litebrowser.preview`. Build it with `gradle :app:assemblePreview` and pass `--package`.
+
 **Use a disposable emulator.** The device test clears Lite Browser's data.
 
 The device test taps through the real app against a real server. It checks what the server received as well as what the screen shows. For example, the link test passes only if the server saw `/second?id=5` with no `utm_` anywhere.

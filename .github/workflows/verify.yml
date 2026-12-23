@@ -65,7 +65,7 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager --install "platforms;android-37.1" "build-tools;36.0.0" "emulator" "system-images;android-${{ matrix.api }};default;x86_64"
-      - run: gradle --no-daemon --max-workers=2 :app:assembleDebug
+      - run: gradle --no-daemon --max-workers=2 :app:assemblePreview
       - name: Drive the app on a disposable emulator
         shell: bash
         run: |
@@ -79,7 +79,7 @@ jobs:
           timeout 240 bash -c 'until [ "$(adb -s emulator-5580 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 2; done'
           adb -s emulator-5580 shell input keyevent 82
           python3 tests/fixture_server.py & sleep 2
-          python3 -u tests/device_smoke.py --serial emulator-5580 --apk app/build/outputs/apk/debug/app-debug.apk --shots shots
+          python3 -u tests/device_smoke.py --serial emulator-5580 --apk app/build/outputs/apk/preview/app-preview.apk --package com.goreecloud.litebrowser.preview --shots shots
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:

@@ -63,7 +63,7 @@ fun SettingsScreen(host: LiteBrowserApp, library: LibraryFile, theme: String, se
     )
     val q = query.trim()
     val shown = all.filter { q.isEmpty() || it.words.contains(q, true) || it.group.contains(q, true) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 120.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = TabEnd)) {
         ScreenTitle("Settings")
         Column(Modifier.padding(horizontal = 20.dp)) {
             FilterField(query, { query = it }, "Search settings")

@@ -2,14 +2,22 @@ package com.goreecloud.litebrowser.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.goreecloud.litebrowser.LiteBrowserApp
 import com.goreecloud.litebrowser.MainActivity
@@ -40,12 +48,13 @@ fun Root(host: LiteBrowserApp, activity: MainActivity, theme: String, setTheme: 
                     GoreeDestination("shield", "Shield") { Glyph(Glyphs.Shield, size = 22.dp) },
                     GoreeDestination("settings", "Settings") { Glyph(Glyphs.Settings, size = 22.dp) },
                 ), tab, { tab = it }) {
-                    when (tab) {
+                    // GC UI already keeps this area clear of the navigation bar.
+                    Box(Modifier.fillMaxSize().fadeOutBottom(GoreeCloudTheme.colors.canvas)) { when (tab) {
                         "library" -> LibraryScreen(host, library.apps, add = { adding = "" }, edit = { editing = it })
                         "sessions" -> SessionsScreen(host, library.apps) { editing = it }
                         "shield" -> ShieldScreen(library) { editing = it }
                         else -> SettingsScreen(host, library, theme, setTheme, snack)
-                    }
+                    } }
                 }
             }
         }
@@ -53,9 +62,24 @@ fun Root(host: LiteBrowserApp, activity: MainActivity, theme: String, setTheme: 
     }
 }
 
+/** Space after the last item on a tab, so it can scroll clear of the fade. */
+val TabEnd = 32.dp
+
+/** Scrolling text fades out above the navigation bar instead of being cut in half. */
+private fun Modifier.fadeOutBottom(canvas: Color) = drawWithContent {
+    drawContent()
+    val h = 24.dp.toPx()
+    drawRect(Brush.verticalGradient(listOf(canvas.copy(alpha = 0f), canvas), size.height - h, size.height), Offset(0f, size.height - h), Size(size.width, h))
+}
+
+/** A thin edge, so a pale icon doesn't melt into the background. */
 @Composable
-fun ScreenTitle(text: String, back: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) = Row(
-    Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 64.dp).padding(start = if (back == null) 20.dp else 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+fun Modifier.iconEdge(shape: Shape) = border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .12f), shape)
+
+/** [inset] is the side margin that the parent has already added. */
+@Composable
+fun ScreenTitle(text: String, back: (() -> Unit)? = null, inset: Dp = 0.dp, actions: @Composable RowScope.() -> Unit = {}) = Row(
+    Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 64.dp).padding(start = (if (back == null) 20.dp else 6.dp) - inset, end = 20.dp - inset), verticalAlignment = Alignment.CenterVertically) {
     if (back != null) IconButton(back, Modifier.size(48.dp)) { Glyph(Glyphs.Back, "Back") }
     Text(text, Modifier.weight(1f).padding(start = if (back == null) 0.dp else 6.dp).semantics { heading() }, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     actions()

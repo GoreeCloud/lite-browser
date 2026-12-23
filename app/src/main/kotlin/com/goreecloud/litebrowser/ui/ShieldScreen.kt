@@ -25,7 +25,7 @@ fun ShieldScreen(library: LibraryFile, edit: (String) -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope()
     var proof by remember { mutableStateOf<List<ProofLine>?>(null) }; var running by remember { mutableStateOf(false) }
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 120.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = TabEnd)) {
         ScreenTitle("Shield")
         Column(Modifier.padding(horizontal = 20.dp)) {
             Text("%,d".format(library.blockedTotal), style = MaterialTheme.typography.displayMedium)

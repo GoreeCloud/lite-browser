@@ -193,8 +193,10 @@ def _():
     add("http://10.0.2.2:8931/svg/"); x1, y1, x2, _y = map(int, re.findall(r"\d+", wait("Vector").get("bounds"))); shot("08-svg")
     raw = adb("exec-out", "screencap", binary=True); w, h = struct.unpack("<II", raw[:8]); start = len(raw) - w * h * 4
     density = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) / 160
-    at = start + (int(y1 - 38 * density) * w + (x1 + x2) // 2) * 4; r, g, b = raw[at:at + 3]
-    assert abs(r - 0x7c) < 9 and abs(g - 0x3a) < 9 and abs(b - 0xed) < 9, (r, g, b)
+    # The middle, and close to the left and right edges: the tile must fill its place, with no white frame.
+    for dx in (0, -26, 26):
+        at = start + (int(y1 - 38 * density) * w + int((x1 + x2) / 2 + dx * density)) * 4; r, g, b = raw[at:at + 3]
+        assert abs(r - 0x7c) < 9 and abs(g - 0x3a) < 9 and abs(b - 0xed) < 9, (dx, r, g, b)
     assert "/leak" not in hits(), "the logo reached the network"
 
 

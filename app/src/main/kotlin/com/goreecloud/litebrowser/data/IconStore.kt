@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.graphics.createBitmap
 import com.goreecloud.litebrowser.core.LiteApp
+import com.goreecloud.litebrowser.core.TileShape
 import java.io.File
 
 /** Site artwork, decoded once with a size cap and re-encoded, so untrusted bytes are never kept. */
@@ -41,11 +42,11 @@ class IconStore(context: Context) {
             return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
         }
 
-        fun render(icon: Bitmap?, name: String, accent: Int?): Bitmap {
+        fun render(source: Bitmap?, name: String, accent: Int?): Bitmap {
             val out = createBitmap(PX, PX)
             val c = Canvas(out)
             val color = accent ?: fallback(name)
-            if (icon == null) {
+            if (source == null) {
                 c.drawColor(color)
                 val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     this.color = if (light(color)) 0xFF1C1917.toInt() else Color.WHITE
@@ -55,13 +56,14 @@ class IconStore(context: Context) {
                 c.drawText(letter, PX / 2f, PX / 2f - (p.ascent() + p.descent()) / 2, p)
                 return out
             }
-            // Sampled a third of the way along each side: true for squares and rounded squares, false for circles and loose shapes.
-            val edge = listOf(.33f, .67f).flatMap { t -> listOf(t to .01f, t to .99f, .01f to t, .99f to t) }.map { (x, y) -> icon.getPixel((x * (icon.width - 1)).toInt(), (y * (icon.height - 1)).toInt()) }
-            val solid = edge.all { Color.alpha(it) > 250 }
+            val box = TileShape.find(source.width, source.height) { x, y -> Color.alpha(source.getPixel(x, y)) }
+            val icon = if (box == null) source else Bitmap.createBitmap(source, box.left, box.top, box.width, box.height)
+            // A little inside the left edge, clear of its soft outline.
+            val edge = icon.getPixel(icon.width / 40, icon.height / 2)
             // Solid artwork fills the mask and its own edge colour continues outward: no white frame.
-            c.drawColor(if (solid) edge[0] else if (accent != null && !light(accent)) 0xFFFFFFFF.toInt() else 0xFFFAFAF9.toInt())
-            val box = if (solid) VISIBLE.toFloat() else VISIBLE * .68f
-            val scale = box / maxOf(icon.width, icon.height)
+            c.drawColor(if (box != null) edge else if (accent != null && !light(accent)) 0xFFFFFFFF.toInt() else 0xFFFAFAF9.toInt())
+            val side = if (box != null) VISIBLE.toFloat() else VISIBLE * .68f
+            val scale = side / maxOf(icon.width, icon.height)
             val w = icon.width * scale; val h = icon.height * scale
             c.drawBitmap(icon, null, RectF((PX - w) / 2, (PX - h) / 2, (PX + w) / 2, (PX + h) / 2), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
             return out

@@ -132,6 +132,26 @@ class SiteReaderTest {
         assertTrue(SiteReader.rank(f.icons + IconRef("small.png", 32)).first().vector)
         assertFalse(SiteReader.rank(f.icons + IconRef("sharp.png", 192)).first().vector)
     }
+    /** Alpha of a rounded square inset by [m] with corner radius [r]. */
+    private fun tile(n: Int, m: Double, r: Double) = { x: Int, y: Int ->
+        val dx = maxOf(m + r - (x + .5), (x + .5) - (n - m - r), 0.0); val dy = maxOf(m + r - (y + .5), (y + .5) - (n - m - r), 0.0)
+        if (dx * dx + dy * dy <= r * r) 255 else 0
+    }
+    @Test fun findsTheTileAnIconIsDrawnOn() {
+        assertEquals(TileShape.Box(16, 16, 495, 495), TileShape.find(512, 512, tile(512, 16.0, 112.0))) // GoreeCloud Drive, 512 px
+        assertEquals(TileShape.Box(0, 0, 191, 191), TileShape.find(192, 192) { _, _ -> 255 })
+        assertEquals(TileShape.Box(0, 0, 511, 511), TileShape.find(512, 512, tile(512, 0.0, 128.0)))
+        val speck = tile(512, 16.0, 112.0).let { a -> { x: Int, y: Int -> if (x < 30 && y < 30) 255 else a(x, y) } }
+        assertEquals(TileShape.Box(16, 16, 495, 495), TileShape.find(512, 512, speck))
+    }
+    @Test fun looseShapesHaveNoTile() {
+        for (n in listOf(32, 48, 192, 512)) {
+            assertNull("circle $n", TileShape.find(n, n, tile(n, 0.0, n / 2.0)))
+            assertNull("triangle $n", TileShape.find(n, n) { x, y -> if (x in (n - y) / 2..(n + y) / 2) 255 else 0 })
+        }
+        assertNull(TileShape.find(512, 512) { _, _ -> 0 }); assertNull(TileShape.find(512, 512) { _, _ -> 128 })
+        assertNull(TileShape.find(512, 512, tile(512, 150.0, 40.0))); assertNull(TileShape.find(8, 8) { _, _ -> 255 })
+    }
     @Test fun picksLauncherSizedArtwork() = assertEquals(192,
         SiteReader.rank(listOf(IconRef("a", 16), IconRef("b", 192), IconRef("c", 2048))).first().size)
 }

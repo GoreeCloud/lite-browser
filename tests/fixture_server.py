@@ -36,8 +36,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             kind, body = "image/png", ICON
         elif self.path == "/svg/":
             kind, body = "text/html", b'<!doctype html><title>Vector</title><link rel="icon" type="image/svg+xml" href="logo.svg"><p>vector'
-        elif self.path == "/svg/logo.svg":  # A rounded square like the GoreeCloud logo, plus things an icon must never do.
-            kind, body = "image/svg+xml", b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="#7c3aed"/><image href="http://10.0.2.2:8931/leak" width="9" height="9"/><script>fetch("http://10.0.2.2:8931/leak")</script></svg>'
+        elif self.path == "/svg/logo.svg":  # A rounded tile with a clear margin, like most GoreeCloud icons, plus things an icon must never do.
+            kind, body = "image/svg+xml", b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect x="4" y="4" width="120" height="120" rx="28" fill="#7c3aed"/><image href="http://10.0.2.2:8931/leak" width="9" height="9"/><script>fetch("http://10.0.2.2:8931/leak")</script></svg>'
         elif self.path == "/hits":
             kind, body = "text/plain", "\n".join(HITS).encode()
         elif self.path == "/pages":

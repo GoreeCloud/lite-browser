@@ -5,8 +5,8 @@
 import argparse, os, re, ssl, subprocess, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
-PKG = "com.goreecloud.litebrowser"
-p = argparse.ArgumentParser(); p.add_argument("--serial", required=True); p.add_argument("--apk", required=True); p.add_argument("--shots", default="shots"); A = p.parse_args()
+p = argparse.ArgumentParser(); p.add_argument("--serial", required=True); p.add_argument("--apk", required=True); p.add_argument("--package", default="com.goreecloud.litebrowser"); p.add_argument("--shots", default="shots"); A = p.parse_args()
+PKG = A.package
 os.makedirs(A.shots, exist_ok=True)
 results = []
 
@@ -78,7 +78,7 @@ def hide_keyboard():
     if "mInputShown=true" in adb("shell", "dumpsys", "input_method"): adb("shell", "input", "keyevent", "4"); time.sleep(1)
 
 
-def home(): adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity"); time.sleep(1.2)
+def home(): adb("shell", "am", "start", "-W", "-n", f"{PKG}/com.goreecloud.litebrowser.MainActivity"); time.sleep(1.2)
 
 
 def named(name): return [n for n in nodes() if label(n) == name]

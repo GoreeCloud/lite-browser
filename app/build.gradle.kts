@@ -25,6 +25,14 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildTypes {
         release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) }
+        // The release code with a throwaway key and its own package name, for trying on a phone.
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            buildConfigField("String", "CHANNEL", "\"Preview\"")
+        }
     }
     buildFeatures { compose = true; buildConfig = true }
     lint { warningsAsErrors = false; abortOnError = true }

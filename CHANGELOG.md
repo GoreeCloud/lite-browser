@@ -11,6 +11,8 @@ First working slice.
 - Tracker blocking, link cleaning, home network guard
 - Home screen icons, per-app Recents entries, screen lock
 - JSON backup and restore
+- App icon approved on 2026-12-22
+- Preview build: the small release code, installable next to a future release
 
 ### Known issues
 

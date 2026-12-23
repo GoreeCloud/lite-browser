@@ -1,0 +1,4 @@
+<resources>
+    <style name="Theme.LiteBrowser" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <color name="brand">#C2410C</color>
+</resources>

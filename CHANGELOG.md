@@ -1,0 +1,31 @@
+# Changelog
+
+## 0.1.0-dev.1 (unreleased)
+
+First working slice.
+
+- Library, sessions, shield and settings screens
+- Add a site by address or by sharing a link; name, colour and icon are read from the site
+- Own, space, shared and burner sessions, and the isolation proof
+- Per-app certificate trust for self-signed servers
+- Tracker blocking, link cleaning, home network guard
+- Home screen icons, per-app Recents entries, screen lock
+- JSON backup and restore
+
+### Known issues
+
+- Downloads that a page creates in memory (`blob:` and `data:`) aren't supported. The app says so.
+- Downloads from a server with a self-signed certificate fail, because Android's download manager doesn't know about the certificate you trusted.
+- Links that open a new window open in the same window.
+- Protected video (DRM) is refused.
+- Passkeys are untested.
+- With the three-button system navigation, choosing Dark in Lite Browser while the phone is light can leave the system buttons dim. Seen on the Android 15 emulator; not yet checked on a phone.
+- The interface is English only and its text isn't in resource files yet.
+- Site grouping uses a short built-in list, not the full Public Suffix List. Two strangers on an unlisted shared host could be treated as one site for link handling. Session isolation is not affected.
+
+| Document control | Value |
+| --- | --- |
+| Status | Living record |
+| Internal document revision | rev.1 |
+| External document version | 1.0.0 |
+| Last edited | 2026-12-22T21:20:00-06:00 |

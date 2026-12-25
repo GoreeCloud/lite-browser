@@ -40,7 +40,7 @@ android {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 dependencies {
     implementation(project(":core"))
-    implementation(project(":gc-ui-compose"))
+    implementation("com.goreecloud.ui:gc-ui-compose:1.3.0")
     implementation("androidx.activity:activity-compose:1.12.3")
     implementation("androidx.compose.ui:ui:1.13.0")
     implementation("androidx.compose.foundation:foundation:1.13.0")

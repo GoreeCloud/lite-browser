@@ -1,7 +1,11 @@
 # Changelog
 
-## Next version (unreleased)
+## 0.1.0-dev.7 (unreleased, 2026-12-25)
 
+- Settings has a screenshot choice for the whole of Lite Browser: block, allow until you leave, or always allow. It also covers screen recording and sharing. Nothing changes until you choose
+- An app locked with your phone's screen lock is still hidden from screenshots, but now you can decide otherwise. Locking it again hides it again
+- A link whose tracking is removed now opens a moment later, after Android's web engine has finished asking about it. The engine crashed once at that point in a test
+- The window that asks for a site's name and password is hidden from screenshots unless you allow it
 - Uses the released GoreeCloud UI 1.3.0 library instead of a copy of its source. The screens stay the same
 
 ## 0.1.0-dev.6 (unreleased, 2026-12-23)
@@ -63,6 +67,6 @@ First working slice.
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.7 |
+| Internal document revision | rev.8 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-24T18:49:00-06:00 |
+| Last edited | 2026-12-25T06:10:00-06:00 |

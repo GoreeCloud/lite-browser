@@ -20,11 +20,13 @@
 
 **An app shows a letter instead of its logo.** Long-press it in the library, open its settings and tap "Get the icon again". If the letter stays, the site doesn't offer a logo Lite Browser can read.
 
+**How do I take a screenshot of a locked app?** Long-press it, open its settings and turn off "Hide from screenshots and Recents". Then check that Settings, Screenshots, isn't set to Block. Locking the app again hides it again.
+
 **What's in a backup?** Your apps and their settings, as readable text. That includes server addresses, so keep it somewhere private. Sign-ins aren't in it.
 
 | Document control | Value |
 | --- | --- |
 | Status | Active |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T08:10:00-06:00 |
+| Last edited | 2026-12-25T06:10:00-06:00 |

@@ -19,12 +19,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.goreecloud.litebrowser.LiteBrowserApp
 import com.goreecloud.litebrowser.MainActivity
 import com.goreecloud.litebrowser.core.*
 import com.goreecloud.litebrowser.ui.*
@@ -171,11 +173,11 @@ private fun Asks(s: Session, app: LiteApp) {
     s.signIn?.let { ask ->
         var user by remember(ask) { mutableStateOf("") }; val pass = remember(ask) { TextFieldState() }
         AlertDialog({ ask.answer(null) }, title = { Text("Sign in to ${ask.host}") }, text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Secret(app) { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(user, { user = it }, label = { Text("User name") }, singleLine = true)
                 OutlinedSecureTextField(pass, label = { Text("Password") })
                 Text("Lite Browser doesn't save this.", style = MaterialTheme.typography.bodySmall)
-            }
+            } }
         }, confirmButton = { TextButton({ ask.answer(user to pass.text.toString()) }, enabled = user.isNotEmpty()) { Text("Sign in") } }, dismissButton = { TextButton({ ask.answer(null) }) { Text("Cancel") } })
     }
     s.site?.let { ask ->
@@ -183,3 +185,8 @@ private fun Asks(s: Session, app: LiteApp) {
             confirmButton = { Column(horizontalAlignment = Alignment.End) { TextButton({ ask.answer(true, false) }) { Text("Allow once") }; TextButton({ ask.answer(true, true) }) { Text("Always allow") }; TextButton({ ask.answer(false, true) }) { Text("Never allow") } } })
     }
 }
+
+/** A password window has its own screenshot choice. In a hidden app it stays hidden like everything else. */
+@Composable
+private fun Secret(app: LiteApp, content: @Composable () -> Unit) =
+    if (app.hidden) content() else GoreeSecretScreen((LocalContext.current.applicationContext as LiteBrowserApp).screenshots, content)

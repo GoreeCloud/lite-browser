@@ -27,7 +27,7 @@ object LibraryCodec {
 
     /**
      * Untrusted path: a file someone else may have written. Consent never travels in a file, so
-     * camera, microphone and location go back to Ask and accepted certificates are dropped.
+     * camera, microphone and location go back to Ask, accepted certificates are dropped and locked apps are hidden.
      */
     fun import(text: String, existingIds: Set<String>, newId: () -> String): List<LiteApp> {
         if (text.length > MAX_CHARS) throw ImportError("That file is too large to be a Lite Browser backup")
@@ -47,7 +47,7 @@ object LibraryCodec {
                 extraHosts = a.extraHosts.take(50).mapNotNull { (Address.parse("https://$it") as? AddressResult.Ok)?.host },
                 userAgent = a.userAgent?.take(400)?.takeIf { ua -> ua.isNotBlank() && ua.all { it.code in 32..126 } },
                 textZoom = a.textZoom.coerceIn(50, 200),
-                camera = Grant.ASK, microphone = Grant.ASK, location = Grant.ASK, pins = emptyMap(), lastOpenedAt = 0,
+                camera = Grant.ASK, microphone = Grant.ASK, location = Grant.ASK, shownWhileLocked = false, pins = emptyMap(), lastOpenedAt = 0,
             )
         }
     }

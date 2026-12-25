@@ -28,7 +28,9 @@
 | Home screen icon, Recents icon, screen lock | Built |
 | Camera, microphone, upload, download with the sign-in, full screen | On the phone |
 | Location | On the phone, with approximate location. Needs version 0.1.0-dev.6 for the first request |
-| Find, HTTP sign-in | Built |
+| Screenshot choice for all apps, for one app, for a locked app and for sign-in windows | Driven, with real captures. Recording, sharing and the Recents picture are not tested |
+| HTTP sign-in | The window opens in a test; signing in is not tried |
+| Find | Built |
 | Save a backup | On the phone. The file holds settings only, no sign-ins |
 | Restore a backup | Built; its rules are unit tested, the file picker is not tried |
 | Update over an older version | On the phone, from dev.2 to dev.4 with the library kept |
@@ -41,6 +43,6 @@
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T08:10:00-06:00 |
+| Last edited | 2026-12-25T06:10:00-06:00 |

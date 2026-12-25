@@ -163,6 +163,24 @@ class SiteReaderTest {
         SiteReader.rank(listOf(IconRef("a", 16), IconRef("b", 192), IconRef("c", 2048))).first().size)
 }
 
+class HidingTest {
+    private val locked = app().locking(true)
+    @Test fun aLockHidesUntilTheOwnerDecidesOtherwise() {
+        assertFalse(app().hidden); assertTrue(locked.hidden)
+        assertFalse(locked.hiding(false).hidden); assertTrue(locked.hiding(false).hiding(true).hidden)
+    }
+    @Test fun lockingAgainAlwaysHidesAgain() {
+        assertTrue(locked.hiding(false).locking(false).locking(true).hidden)
+        assertTrue(app().hiding(true).hiding(false).locking(true).hidden)
+    }
+    @Test fun hidingOutlivesTheLock() = assertTrue(locked.hiding(true).locking(false).hidden)
+    @Test fun aLibraryFromBeforeTheChoiceKeepsLockedAppsHidden() {
+        val old = LibraryCodec.encode(LibraryFile(apps = listOf(locked))).lines().filterNot { "shownWhileLocked" in it }.joinToString("\n")
+        assertTrue("\"hideFromScreenshots\": false" in old)
+        assertTrue(LibraryCodec.decode(old).apps.single().hidden)
+    }
+}
+
 class LibraryCodecTest {
     private var n = 0
     private fun import(vararg a: LiteApp, ids: Set<String> = emptySet()) =
@@ -173,6 +191,7 @@ class LibraryCodecTest {
         val a = import(app { copy(camera = Grant.ALLOW, microphone = Grant.ALLOW, location = Grant.ALLOW, pins = mapOf("h" to "a".repeat(64)), textZoom = 9000) }).single()
         assertEquals(listOf(Grant.ASK, Grant.ASK, Grant.ASK), listOf(a.camera, a.microphone, a.location))
         assertTrue(a.pins.isEmpty()); assertEquals(200, a.textZoom)
+        assertTrue(import(app().locking(true).hiding(false)).single().hidden)
     }
     @Test fun idsCannotClashOrEscape() {
         assertEquals("new-0", import(app(), ids = setOf("test-app")).single().id)

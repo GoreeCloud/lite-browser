@@ -6,7 +6,8 @@
 | --- | --- | --- |
 | `core` | Addresses, link routing, sessions, certificate pins, blocklists, site reading, backup format | Plain Kotlin. No Android imports, so every safety rule is unit tested in milliseconds |
 | `app` | Compose screens, storage, WebView runtime | Asks `core` for each decision |
-| `gc-ui-compose` | GoreeCloud UI for Material 3 Expressive | Pinned submodule, never edited here |
+
+The theme and controls come from the released GoreeCloud UI library. The build refuses it if its checksum is wrong.
 
 ```text
 Library ──tap──▶ RuntimeActivity (one Android task per lite app)
@@ -51,6 +52,6 @@ A pinned icon plus its own task already feels like an app. A separately installe
 | Document control | Value |
 | --- | --- |
 | Status | Active |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-22T21:20:00-06:00 |
+| Last edited | 2026-12-24T18:49:00-06:00 |

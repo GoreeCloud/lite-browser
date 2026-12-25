@@ -4,7 +4,7 @@ Lite Browser is complete on its own. Only GoreeCloud UI is connected today.
 
 | System | Use here | State |
 | --- | --- | --- |
-| [GoreeCloud UI](https://github.com/GoreeCloud/gc-ui) | Theme, navigation, buttons, switches, search | In use, pinned at `932c231` |
+| [GoreeCloud UI](https://github.com/GoreeCloud/gc-ui) | Theme, navigation, buttons, switches, search | In use, version 1.3.0 from its release, pinned by checksum |
 | GoreeShield | Shared filter lists and privacy rules | Planned for 0.6. Its principles shape the defaults; there is no technical link |
 | Wardveil | Warnings about known-bad sites, checked on the phone | Planned for 0.6. No technical link |
 | GoreeCloud Identity | Sign-in for sync only. The app needs no account | Planned for 0.6 |
@@ -29,6 +29,6 @@ There is no server, so there is no network API. A launch intent and an `adb` com
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T01:00:00-06:00 |
+| Last edited | 2026-12-24T18:49:00-06:00 |

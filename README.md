@@ -29,7 +29,7 @@ Not here yet: push notifications, extensions, user scripts, custom filter lists,
 You need JDK 21, Gradle 9.4.1, Android SDK platform 37.1 and build tools 36.0.0.
 
 ```sh
-git clone --recurse-submodules https://github.com/GoreeCloud/lite-browser
+git clone https://github.com/GoreeCloud/lite-browser
 cd lite-browser
 gradle :core:test :app:assembleDebug
 ```
@@ -54,6 +54,6 @@ To drive the app on a disposable emulator, see [docs/TESTING.md](docs/TESTING.md
 | Document control | Value |
 | --- | --- |
 | Status | Development preview |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T08:10:00-06:00 |
+| Last edited | 2026-12-24T18:49:00-06:00 |

@@ -1,5 +1,9 @@
 # Changelog
 
+## Next version (unreleased)
+
+- Uses the released GoreeCloud UI 1.3.0 library instead of a copy of its source. The screens stay the same
+
 ## 0.1.0-dev.6 (unreleased, 2026-12-23)
 
 - Location works the first time a site asks. Before, Lite Browser asked a second time by itself while the page was waiting, and the page gave up
@@ -59,6 +63,6 @@ First working slice.
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.6 |
+| Internal document revision | rev.7 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T08:10:00-06:00 |
+| Last edited | 2026-12-24T18:49:00-06:00 |

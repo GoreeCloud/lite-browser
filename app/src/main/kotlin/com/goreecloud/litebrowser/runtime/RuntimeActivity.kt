@@ -93,7 +93,7 @@ class RuntimeActivity : ComponentActivity() {
         val found = intent.data?.host?.let(host.library::find)
         if (found == null) { Toast.makeText(this, "This lite app was removed", Toast.LENGTH_LONG).show(); finishAndRemoveTask(); return }
         app = found
-        if (app.hideFromScreenshots || app.lock) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        if (app.hidden) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         nameTask()
         restored = savedInstanceState?.takeUnless { app.isolation == Isolation.BURNER }
@@ -106,6 +106,12 @@ class RuntimeActivity : ComponentActivity() {
             GoreeCloudExpressiveTheme(customAccent = Color(app.accent ?: 0xFFC2410C.toInt()), darkTheme = dark) { RuntimeScreen(this) }
         }
         if (app.lock) askUnlock() else session.unlocked = true
+    }
+
+    /** Android reports every window change here before it takes effect, so the choice for the whole app can never uncover a hidden one. */
+    override fun onWindowAttributesChanged(params: WindowManager.LayoutParams) {
+        if (::app.isInitialized && app.hidden) params.flags = params.flags or WindowManager.LayoutParams.FLAG_SECURE
+        super.onWindowAttributesChanged(params)
     }
 
     internal fun askUnlock() {

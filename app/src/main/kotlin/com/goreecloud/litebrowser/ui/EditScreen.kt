@@ -78,8 +78,9 @@ fun EditScreen(host: LiteBrowserApp, app: LiteApp, apps: List<LiteApp>, snack: S
             GrantRow("Location", app.location) { v -> change { it.copy(location = v) } }
 
             GroupTitle("Lock")
-            GoreeExpressiveSwitch("Unlock with your phone's screen lock", app.lock, { v -> change { it.copy(lock = v) } })
-            GoreeExpressiveSwitch("Hide from screenshots and Recents", app.hideFromScreenshots || app.lock, { v -> change { it.copy(hideFromScreenshots = v) } }, enabled = !app.lock)
+            GoreeExpressiveSwitch("Unlock with your phone's screen lock", app.lock, { v -> change { it.locking(v) } })
+            GoreeExpressiveSwitch("Hide from screenshots and Recents", app.hidden, { v -> change { it.hiding(v) } })
+            if (app.lock && !app.hidden) Text("Its pages can be captured, and its picture can show in Recents, even though it is locked.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             if (app.pins.isNotEmpty()) {
                 GroupTitle("Trusted certificates")

@@ -49,6 +49,10 @@ fun SettingsScreen(host: LiteBrowserApp, library: LibraryFile, theme: String, se
     class Entry(val group: String, val words: String, val row: @Composable () -> Unit)
     val all = listOf(
         Entry("Appearance", "theme dark light system") { GoreeExpressiveSegments(listOf(GoreeSegment("system", "Match phone"), GoreeSegment("light", "Light"), GoreeSegment("dark", "Dark")), theme, setTheme, Modifier.fillMaxWidth().padding(vertical = 6.dp)) },
+        Entry("Privacy", "screenshots screen recording sharing recent apps passwords block allow") {
+            GoreeScreenshotSettings(host.screenshots, Modifier.padding(vertical = 6.dp), hasSecretScreens = true, text = GoreeScreenshotText(
+                detail = "Choose how screenshots, screen recording and screen sharing work here and in your apps. An app you hide in its own settings stays hidden.",
+                secretsHeading = "Sign-in windows")) },
         Entry("Backup", "save backup export file") { ActionRow(Glyphs.Share, "Save a backup", detail = "Your apps and their settings. Not your sign-ins") { save.launch("lite-browser-backup.json") } },
         Entry("Backup", "restore backup import file") { ActionRow(Glyphs.Reload, "Restore a backup", detail = "Adds to what's here. You'll be asked again before any app uses your camera, microphone or location") { load.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) } },
         Entry("Help", "help guide troubleshooting faq questions") { ActionRow(Glyphs.Library, "Help and troubleshooting") { web("$REPO/blob/main/docs/HELP.md") } },

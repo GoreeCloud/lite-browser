@@ -254,6 +254,72 @@ def _():
     assert tops and min(tops) > 20, f"settings scroll behind the clock: {tops}"
 
 
+def black():
+    """Android draws a protected window as pure black in a real capture. The status and navigation bars don't count."""
+    raw = adb("exec-out", "screencap", binary=True); w, h = struct.unpack("<II", raw[:8]); p = raw[len(raw) - w * h * 4:]
+    area = p[h * 10 // 100 * w * 4:h * 88 // 100 * w * 4]
+    return not any(any(area[c::4]) for c in range(3))
+
+
+def captured(allowed, what):
+    for _ in range(8):
+        if black() != allowed: return
+        time.sleep(1)
+    raise AssertionError(f"{what}: expected screenshots {'allowed' if allowed else 'blocked'}")
+
+
+def choose(mode): home(); tap("Settings"); seek("Always allow"); tap(mode)
+
+
+def edit(name):
+    home(); tap("Library"); x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(name).get("bounds"))); x, y = str((x1 + x2) // 2), str((y1 + y2) // 2)
+    adb("shell", "input", "swipe", x, y, x, y, "900"); wait("Start page")
+
+
+HIDE, LOCK = "Hide from screenshots and Recents", "Unlock with your phone's screen lock"
+
+
+def is_on(text):
+    middle = lambda n: sum(map(int, re.findall(r"\d+", n.get("bounds"))[1::2])) / 2
+    seen = nodes(); y = middle([n for n in seen if label(n) == text][-1])
+    return min((n for n in seen if n.get("checkable") == "true"), key=lambda n: abs(middle(n) - y)).get("checked") == "true"
+
+
+def switch(text, on):
+    seek(text); tap(text); assert is_on(text) == on, f"{text} should be {on}"
+
+
+@step("Screenshots can be blocked and allowed, also in a site")
+def _():
+    captured(True, "the start"); choose("Block"); captured(False, "Block")
+    tap("Library"); tap("Fixture"); session("returning"); captured(False, "a site after Block")
+    choose("Allow until I leave"); captured(True, "a temporary choice"); adb("shell", "input", "keyevent", "3"); time.sleep(2); home(); captured(False, "coming back")
+    choose("Always allow"); captured(True, "Always allow"); shot("17-screenshots")
+    adb("shell", "am", "force-stop", PKG); home(); captured(True, "Always allow after a restart")
+
+
+@step("A hidden app stays hidden when the choice for all apps changes")
+def _():
+    edit("Fixture"); switch(HIDE, True); shot("18-hidden"); home(); tap("Fixture"); session("returning"); captured(False, "a hidden app")
+    choose("Block"); tap("Always allow"); captured(True, "the library")  # Its window is still open behind this.
+    tap("Library"); tap("Fixture"); session("returning"); captured(False, "a hidden app after the change")
+    edit("Fixture"); switch(HIDE, False); home(); tap("Fixture"); session("returning"); captured(True, "no longer hidden")
+
+
+@step("A lock hides an app until you decide otherwise")
+def _():
+    edit("Second"); switch(LOCK, True); assert is_on(HIDE), "a lock should hide"
+    switch(HIDE, False); seek("Its pages can be captured", exact=False); shot("19-locked-shown")
+    switch(LOCK, False); switch(LOCK, True); assert is_on(HIDE), "locking again should hide again"
+    switch(LOCK, False); assert not is_on(HIDE)
+
+
+@step("A sign-in window starts hidden, and its page doesn't")
+def _():
+    add("http://10.0.2.2:8931/secret/"); tap("Secret"); wait("Sign in to 10.0.2.2"); captured(False, "a sign-in window")
+    tap("Cancel"); captured(True, "the page behind it")
+
+
 @step("No crash or freeze in the log")
 def _():
     frozen = [l for l in adb("logcat", "-d", "-b", "events").splitlines() if "am_anr" in l and PKG in l]; assert not frozen, frozen

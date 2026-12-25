@@ -29,7 +29,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         HITS.append(self.path)
-        extra = []
+        status, extra = 200, []
         if self.path == "/app.json":
             kind, body = "application/manifest+json", b'{"name":"Fixture Media Server","short_name":"Fixture","start_url":"/","theme_color":"#0f766e","icons":[{"src":"/icon.png","sizes":"192x192"}]}'
         elif self.path == "/icon.png":
@@ -40,6 +40,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             kind, body = "text/html", b'<!doctype html><title>Vector</title><link rel="icon" type="image/svg+xml" href="logo.svg"><p>vector'
         elif self.path == "/svg/logo.svg":  # A rounded tile with a clear margin, like most GoreeCloud icons, plus things an icon must never do.
             kind, body = "image/svg+xml", b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect x="4" y="4" width="120" height="120" rx="28" fill="#7c3aed"/><image href="http://10.0.2.2:8931/leak" width="9" height="9"/><script>fetch("http://10.0.2.2:8931/leak")</script></svg>'
+        elif self.path == "/secret/":  # Asks the app, not its site reader, for a name and password.
+            kind, body = "text/html", b"<!doctype html><title>Secret</title><p>members only"
+            if "wv" in self.headers.get("User-Agent", ""): status, extra = 401, [("WWW-Authenticate", 'Basic realm="Fixture"')]
         elif self.path == "/hits":
             kind, body = "text/plain", "\n".join(HITS).encode()
         elif self.path == "/pages":
@@ -49,7 +52,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if "wv" in self.headers.get("User-Agent", ""): PAGES.append(seen)  # the app itself, not its site reader
             kind, body = "text/html", PAGE.format(seen=seen).encode()
             extra = [("Set-Cookie", "seen=1; Max-Age=86400; Path=/")]
-        self.send_response(200)
+        self.send_response(status)
         for k, v in [("Content-Type", kind), ("Content-Length", str(len(body))), *extra]:
             self.send_header(k, v)
         self.end_headers(); self.wfile.write(body)

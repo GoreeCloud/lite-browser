@@ -43,12 +43,22 @@ data class LiteApp(
     val location: Grant = Grant.ASK,
     val lock: Boolean = false,
     val hideFromScreenshots: Boolean = false,
+    /** The owner chose to let this locked app be captured. Libraries from before this choice hide every locked app. */
+    val shownWhileLocked: Boolean = false,
     /** host -> SHA-256 of the exact certificate accepted for this app only. */
     val pins: Map<String, String> = emptyMap(),
     val createdAt: Long = 0,
     val lastOpenedAt: Long = 0,
 ) {
     val host: String get() = Address.hostOf(startUrl).orEmpty()
+
+    /** Kept out of screenshots, recordings and Recents, whatever the choice for the whole of Lite Browser is. */
+    val hidden: Boolean get() = hideFromScreenshots || lock && !shownWhileLocked
+
+    fun hiding(hide: Boolean) = copy(hideFromScreenshots = hide, shownWhileLocked = lock && !hide)
+
+    /** Turning the lock on always hides the app again. */
+    fun locking(on: Boolean) = copy(lock = on, shownWhileLocked = false)
 
     /** True when a running window has to restart to pick up the change. */
     fun runsDifferentlyFrom(other: LiteApp): Boolean =

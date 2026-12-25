@@ -4,6 +4,7 @@
 
 - Settings has a screenshot choice for the whole of Lite Browser: block, allow until you leave, or always allow. It also covers screen recording and sharing. Nothing changes until you choose
 - An app locked with your phone's screen lock is still hidden from screenshots, but now you can decide otherwise. Locking it again hides it again
+- A link whose tracking is removed now opens a moment later, after Android's web engine has finished asking about it. The engine crashed once at that point in a test
 - The window that asks for a site's name and password is hidden from screenshots unless you allow it
 - Uses the released GoreeCloud UI 1.3.0 library instead of a copy of its source. The screens stay the same
 

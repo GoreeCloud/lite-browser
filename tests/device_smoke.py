@@ -336,7 +336,7 @@ def _():
 @step("No crash or freeze in the log")
 def _():
     frozen = [l for l in adb("logcat", "-d", "-b", "events").splitlines() if "am_anr" in l and PKG in l]; assert not frozen, frozen
-    log = adb("logcat", "-d", "-b", "crash"); assert PKG not in log, log[-1500:]
+    log = adb("logcat", "-d", "-b", "crash"); assert PKG not in log, "\n".join(l[:300] for l in log.splitlines() if re.search(r"pid: |Abort message|FATAL|Exception|DanglingUntriaged|Dangling|backtrace", l))[:3000]
 
 
 bad = [n for n, ok in results if not ok]

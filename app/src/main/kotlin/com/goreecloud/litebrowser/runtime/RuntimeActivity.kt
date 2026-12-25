@@ -234,7 +234,8 @@ class RuntimeActivity : ComponentActivity() {
             return when (Scope.route(app, url, tapped = request.hasGesture() && !request.isRedirect)) {
                 Route.HERE -> {
                     val clean = if (app.cleanLinks && request.method == "GET" && !request.isRedirect) CleanLinks.clean(url) else url
-                    if (clean != url) { view.loadUrl(clean); true } else false
+                    // After this answer, not during it: starting a page while the engine is still asking can crash it.
+                    if (clean != url) { view.post { if (web === view) view.loadUrl(clean) }; true } else false
                 }
                 Route.BROWSER -> { openOutside(url); true }
                 Route.REFUSE -> { refuse(url); true }

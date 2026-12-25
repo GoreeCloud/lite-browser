@@ -268,11 +268,20 @@ def captured(allowed, what):
     raise AssertionError(f"{what}: expected screenshots {'allowed' if allowed else 'blocked'}")
 
 
-def choose(mode): home(); tap("Settings"); seek("Always allow"); tap(mode)
+def top():
+    """The library or settings, not an app's own settings left open by an earlier step."""
+    home()
+    if find("Start page") is not None: tap("Back")
+
+
+def pick(mode): press(next(n for n in nodes() if label(n) == mode))  # Sign-in windows repeat these words further down.
+
+
+def choose(mode): top(); tap("Settings"); seek("Always allow"); pick(mode); time.sleep(.5)
 
 
 def edit(name):
-    home(); tap("Library"); x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(name).get("bounds"))); x, y = str((x1 + x2) // 2), str((y1 + y2) // 2)
+    top(); tap("Library"); x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(name).get("bounds"))); x, y = str((x1 + x2) // 2), str((y1 + y2) // 2)
     adb("shell", "input", "swipe", x, y, x, y, "900"); wait("Start page")
 
 
@@ -291,7 +300,7 @@ def switch(text, on):
 
 @step("Screenshots can be blocked and allowed, also in a site")
 def _():
-    captured(True, "the start"); choose("Block"); captured(False, "Block")
+    top(); captured(True, "the start"); choose("Block"); captured(False, "Block")
     tap("Library"); tap("Fixture"); session("returning"); captured(False, "a site after Block")
     choose("Allow until I leave"); captured(True, "a temporary choice"); adb("shell", "input", "keyevent", "3"); time.sleep(2); home(); captured(False, "coming back")
     choose("Always allow"); captured(True, "Always allow"); shot("17-screenshots")
@@ -300,10 +309,10 @@ def _():
 
 @step("A hidden app stays hidden when the choice for all apps changes")
 def _():
-    edit("Fixture"); switch(HIDE, True); shot("18-hidden"); home(); tap("Fixture"); session("returning"); captured(False, "a hidden app")
-    choose("Block"); tap("Always allow"); captured(True, "the library")  # Its window is still open behind this.
+    edit("Fixture"); switch(HIDE, True); shot("18-hidden"); top(); tap("Fixture"); session("returning"); captured(False, "a hidden app")
+    choose("Block"); pick("Always allow"); captured(True, "the library")  # Its window is still open behind this.
     tap("Library"); tap("Fixture"); session("returning"); captured(False, "a hidden app after the change")
-    edit("Fixture"); switch(HIDE, False); home(); tap("Fixture"); session("returning"); captured(True, "no longer hidden")
+    edit("Fixture"); switch(HIDE, False); top(); tap("Fixture"); session("returning"); captured(True, "no longer hidden")
 
 
 @step("A lock hides an app until you decide otherwise")
@@ -316,7 +325,7 @@ def _():
 
 @step("A sign-in window starts hidden, and its page doesn't")
 def _():
-    add("http://10.0.2.2:8931/secret/"); tap("Secret"); wait("Sign in to 10.0.2.2"); captured(False, "a sign-in window")
+    top(); tap("Library"); add("http://10.0.2.2:8931/secret/"); tap("Secret"); wait("Sign in to 10.0.2.2"); captured(False, "a sign-in window")
     tap("Cancel"); captured(True, "the page behind it")
 
 

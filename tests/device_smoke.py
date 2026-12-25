@@ -269,9 +269,12 @@ def captured(allowed, what):
 
 
 def top():
-    """The library or settings, not an app's own settings left open by an earlier step."""
+    """The library or settings. Goes back from an app's own settings, which can be scrolled so far that nothing on them says Back."""
     home()
-    if find("Start page") is not None: tap("Back")
+    for _ in range(3):
+        if find("Library") is not None: return
+        adb("shell", "input", "keyevent", "4"); time.sleep(1)
+    wait("Library")
 
 
 def pick(mode): press(next(n for n in nodes() if label(n) == mode))  # Sign-in windows repeat these words further down.
@@ -290,18 +293,19 @@ HIDE, LOCK = "Hide from screenshots and Recents", "Unlock with your phone's scre
 
 def is_on(text):
     middle = lambda n: sum(map(int, re.findall(r"\d+", n.get("bounds"))[1::2])) / 2
-    seen = nodes(); y = middle([n for n in seen if label(n) == text][-1])
+    wait(text); seen = nodes(); y = middle([n for n in seen if label(n) == text][-1])
     return min((n for n in seen if n.get("checkable") == "true"), key=lambda n: abs(middle(n) - y)).get("checked") == "true"
 
 
 def switch(text, on):
-    seek(text); tap(text); assert is_on(text) == on, f"{text} should be {on}"
+    seek(text); adb("shell", "input", "swipe", "500", "1400", "500", "1100", "500"); time.sleep(1)  # Clear of the bottom edge.
+    tap(text); assert is_on(text) == on, f"{text} should be {on}"
 
 
 @step("Screenshots can be blocked and allowed, also in a site")
 def _():
     top(); captured(True, "the start"); choose("Block"); captured(False, "Block")
-    tap("Library"); tap("Fixture"); session("returning"); captured(False, "a site after Block")
+    tap("Library"); tap("Fixture"); wait("Menu"); captured(False, "a site after Block")
     choose("Allow until I leave"); captured(True, "a temporary choice"); adb("shell", "input", "keyevent", "3"); time.sleep(2); home(); captured(False, "coming back")
     choose("Always allow"); captured(True, "Always allow"); shot("17-screenshots")
     adb("shell", "am", "force-stop", PKG); home(); captured(True, "Always allow after a restart")
@@ -309,10 +313,10 @@ def _():
 
 @step("A hidden app stays hidden when the choice for all apps changes")
 def _():
-    edit("Fixture"); switch(HIDE, True); shot("18-hidden"); top(); tap("Fixture"); session("returning"); captured(False, "a hidden app")
+    edit("Fixture"); switch(HIDE, True); shot("18-hidden"); top(); tap("Fixture"); wait("Menu"); captured(False, "a hidden app")
     choose("Block"); pick("Always allow"); captured(True, "the library")  # Its window is still open behind this.
-    tap("Library"); tap("Fixture"); session("returning"); captured(False, "a hidden app after the change")
-    edit("Fixture"); switch(HIDE, False); top(); tap("Fixture"); session("returning"); captured(True, "no longer hidden")
+    tap("Library"); tap("Fixture"); wait("Menu"); captured(False, "a hidden app after the change")
+    edit("Fixture"); switch(HIDE, False); top(); tap("Fixture"); wait("Menu"); captured(True, "no longer hidden")
 
 
 @step("A lock hides an app until you decide otherwise")

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-dev.9 (unreleased, 2026-12-26)
+
+- **Setup guide:** a welcome and three short steps that end with your first site added. You can skip it, restore a backup instead, or see it again in Settings. If you leave in the middle, it goes on where you were
+- **Tips:** three short notes that point at the real buttons. "No more tips" ends them, and Settings brings them back
+- **Widget "Your apps":** opens the sites you pick in one tap. Nothing is shown until you pick it, and a locked app still asks for your screen lock
+- **Widget "Shield":** how much was blocked, and whether an app may use your camera, microphone or location without asking. It never names a locked, hidden or burner app
+- If you already have apps, the guide and the tips don't start by themselves
+
 ## 0.1.0-dev.8 (unreleased, 2026-12-26)
 
 - In the recent apps screen, a site's icon now sits on its own color instead of being a small square on white
@@ -71,6 +79,6 @@ First working slice.
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.8 |
+| Internal document revision | rev.9 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-25T06:10:00-06:00 |
+| Last edited | 2026-12-26T05:59:08-06:00 |

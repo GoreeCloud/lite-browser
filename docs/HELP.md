@@ -14,7 +14,11 @@
 
 **I chose "Nothing" for the window style. How do I get back?** Swipe back to leave the page, then long-press its icon in the library.
 
-**There's no "Add to home screen".** Your home screen app doesn't accept icons from other apps. Open the site from the library, or use a home screen app that allows it.
+**There's no "Add to home screen".** Your home screen app doesn't accept icons from other apps. Use the "Your apps" widget instead, or a home screen app that allows icons.
+
+**How do I add a widget?** Settings, Home screen. If your home screen app doesn't take widgets from there, hold an empty spot on the home screen, choose Widgets, then Lite Browser. To change which apps it shows, hold the widget and choose its settings, or remove it and add it again.
+
+**How do I see the setup guide or the tips again?** Settings, Help. Your apps and settings stay as they are.
 
 **A site can't use my camera, microphone or location.** Android's web engine offers them only to encrypted sites. A home server on plain `http` can't use them, whatever you allow. Give it a certificate.
 
@@ -27,6 +31,6 @@
 | Document control | Value |
 | --- | --- |
 | Status | Active |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-25T06:10:00-06:00 |
+| Last edited | 2026-12-26T05:59:08-06:00 |

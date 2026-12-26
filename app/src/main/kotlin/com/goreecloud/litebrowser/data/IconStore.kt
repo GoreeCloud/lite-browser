@@ -17,7 +17,9 @@ class IconStore(context: Context) {
 
     /** Goes up when any artwork changes, so screens showing it redraw. */
     var revision by mutableIntStateOf(0); private set
-    private fun changed() { cache.evictAll(); revision++ }
+    /** Told after any artwork changes. */
+    var onChange: () -> Unit = {}
+    private fun changed() { cache.evictAll(); revision++; onChange() }
 
     private fun file(id: String) = File(dir, "$id.png")
 
@@ -32,6 +34,15 @@ class IconStore(context: Context) {
     companion object {
         const val PX = 324
         private const val VISIBLE = PX * 72 / 108
+
+        /** The part a launcher would show: without the bleed, still square. */
+        fun crop(tile: Bitmap, px: Int): Bitmap { val inset = tile.width * 18 / 108; return Bitmap.createScaledBitmap(Bitmap.createBitmap(tile, inset, inset, tile.width - 2 * inset, tile.height - 2 * inset), px, px, true) }
+
+        /** The same with rounded corners, for places that don't mask icons themselves. */
+        fun face(tile: Bitmap, px: Int = 216): Bitmap = createBitmap(px, px).also { out ->
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(crop(tile, px), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
+            Canvas(out).drawRoundRect(0f, 0f, px.toFloat(), px.toFloat(), px * .3f, px * .3f, p)
+        }
 
         fun decode(bytes: ByteArray): Bitmap? {
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }

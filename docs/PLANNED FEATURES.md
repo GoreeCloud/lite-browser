@@ -24,7 +24,7 @@ At least one competitor has these today.
 
 ## Every GoreeCloud app needs these
 
-- A first-run setup guide and tips
+- An AI section in Settings, with the page that GoreeCloud UI shares. It waits for GoreeCloud UI 1.4.0
 - Text in resource files, then translations
 - Feedback and a changelog that don't need a browser
 - An update notice for direct installs
@@ -41,6 +41,6 @@ Optional, separate and last. It could summarize the open page, draft a style or 
 | Document control | Value |
 | --- | --- |
 | Status | Active plan |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-23T01:00:00-06:00 |
+| Last edited | 2026-12-26T05:59:08-06:00 |

@@ -1,4 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lite Browser</string>
     <string name="share_target">Make a lite app</string>
+    <string name="widget_apps">Your apps</string>
+    <string name="widget_apps_words">Open your sites from the home screen</string>
+    <string name="widget_shield">Shield</string>
+    <string name="widget_shield_words">See what Lite Browser blocked for you</string>
 </resources>

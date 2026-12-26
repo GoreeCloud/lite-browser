@@ -15,7 +15,7 @@ CI runs the same test on the `preview` build: the shrunk release code, signed wi
 
 The device test taps through the real app against a real server. It checks what the server received as well as what the screen shows. For example, the link test passes only if the server saw `/second?id=5` with no `utm_` anywhere.
 
-It covers adding a site, tracker blocking, link cleaning, refused links, staying signed in, second accounts, burners, certificate trust and change, the isolation proof, screenshot choices with real captures, and a scan of the crash log.
+It covers the setup guide, the tips, both widgets, adding a site, tracker blocking, link cleaning, refused links, staying signed in, second accounts, burners, certificate trust and change, the isolation proof, screenshot choices with real captures, and a scan of the crash log.
 
 `tests/permissions.txt` lists every Android permission. CI fails if the app asks for one more.
 
@@ -28,6 +28,6 @@ It covers adding a site, tracker blocking, link cleaning, refused links, staying
 | Document control | Value |
 | --- | --- |
 | Status | Active |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-25T06:10:00-06:00 |
+| Last edited | 2026-12-26T05:59:08-06:00 |

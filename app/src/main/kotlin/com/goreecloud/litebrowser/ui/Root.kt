@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.goreecloud.litebrowser.LiteBrowserApp
 import com.goreecloud.litebrowser.MainActivity
+import com.goreecloud.litebrowser.data.Shortcuts
 import com.goreecloud.ui.material3.*
 
 @Composable
@@ -32,14 +33,16 @@ fun Root(host: LiteBrowserApp, activity: MainActivity, theme: String, setTheme: 
     val snack = remember { SnackbarHostState() }
 
     LaunchedEffect(activity.request) {
-        activity.request?.let { (kind, value) -> if (kind == MainActivity.EDIT) { adding = null; editing = value } else { editing = null; adding = value }; activity.request = null }
+        activity.request?.let { (kind, value) -> when (kind) { MainActivity.EDIT -> { adding = null; editing = value }; MainActivity.TAB -> { adding = null; editing = null; tab = value }; else -> { editing = null; adding = value } }; activity.request = null }
     }
     val target = editing?.let { id -> library.apps.firstOrNull { it.id == id } }
-    BackHandler(adding != null || target != null || tab != "library") { when { adding != null -> adding = null; target != null -> editing = null; else -> tab = "library" } }
+    BackHandler(!host.guide.settingUp && (adding != null || target != null || tab != "library") || host.guide.settingUp && (adding != null || target != null)) { when { adding != null -> adding = null; target != null -> editing = null; else -> tab = "library" } }
 
     Box(Modifier.fillMaxSize().background(GoreeCloudTheme.colors.canvas)) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             when {
+                // Something another app shared goes first; the guide waits.
+                host.guide.settingUp && adding == null && target == null -> SetupScreen(host, activity, snack)
                 adding != null -> AddScreen(host, adding!!, library.apps.mapNotNull { it.space }.distinct(), snack) { adding = null }
                 target != null -> EditScreen(host, target, library.apps, snack) { editing = null }
                 else -> GoreeAdaptiveNavigation(listOf(
@@ -53,10 +56,14 @@ fun Root(host: LiteBrowserApp, activity: MainActivity, theme: String, setTheme: 
                         "library" -> LibraryScreen(host, library.apps, add = { adding = "" }, edit = { editing = it })
                         "sessions" -> SessionsScreen(host, library.apps) { editing = it }
                         "shield" -> ShieldScreen(library) { editing = it }
-                        else -> SettingsScreen(host, library, theme, setTheme, snack)
+                        else -> SettingsScreen(host, library, theme, setTheme, snack) { host.guide.restartTips(); if (library.apps.isNotEmpty()) tab = "library" }
                     } }
                 }
             }
+        }
+        if (!host.guide.settingUp && adding == null && target == null) when (tab) {
+            "library" -> Tip(host.guide, 1, "Hold an app to change it", "Its name, sign-in, lock and what it blocks.") { library.apps.firstShown()?.let { activity.startActivity(Shortcuts.intent(activity, it.id)) } }
+            "sessions" -> Tip(host.guide, 3, "Tap an app to move it", "Put it in a space, on its own, or make it a burner.") {}
         }
         SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 84.dp))
     }

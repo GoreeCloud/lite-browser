@@ -35,8 +35,9 @@ class MainActivity : ComponentActivity() {
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); read(intent) }
     private fun read(i: Intent) {
+        i.getStringExtra(TAB)?.takeIf { it in TABS }?.let { request = TAB to it }
         i.getStringExtra(EDIT)?.let { if (host.library.find(it) != null) request = EDIT to it }
         if (i.action == Intent.ACTION_SEND) i.getStringExtra(Intent.EXTRA_TEXT)?.take(4096)?.let { t -> request = ADD to (Regex("https?://\\S+").find(t)?.value ?: t.trim()) }
     }
-    companion object { const val EDIT = "edit"; const val ADD = "add" }
+    companion object { const val EDIT = "edit"; const val ADD = "add"; const val TAB = "tab"; private val TABS = setOf("library", "sessions", "shield", "settings") }
 }

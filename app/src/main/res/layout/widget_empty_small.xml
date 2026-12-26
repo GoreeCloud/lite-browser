@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="vertical" android:paddingStart="8dp" android:paddingEnd="8dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end" android:text="Nothing chosen yet" android:textColor="@color/w_ink" android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+    <TextView android:id="@+id/w_choose" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_marginTop="12dp" android:background="@drawable/w_button" android:gravity="center" android:maxLines="1" android:paddingStart="18dp" android:paddingEnd="18dp" android:text="Choose" android:textColor="@color/w_on_fill" android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+</LinearLayout>

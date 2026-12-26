@@ -33,59 +33,36 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun AddScreen(host: LiteBrowserApp, start: String, spaces: List<String>, snack: SnackbarHostState, close: () -> Unit) {
-    val scope = rememberCoroutineScope(); val focus = remember { FocusRequester() }; val keys = LocalFocusManager.current; val context = LocalContext.current
-    var address by remember { mutableStateOf(start) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var preview by remember { mutableStateOf<Preview?>(null) }
-    var name by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }; val context = LocalContext.current
+    val site = rememberSiteLookup(start)
     var isolation by remember { mutableStateOf(Isolation.OWN) }
     var space by remember { mutableStateOf(spaces.firstOrNull().orEmpty()) }
-
-    fun look() {
-        if (busy) return
-        when (val r = Address.parse(address)) {
-            is AddressResult.Rejected -> error = r.reason
-            is AddressResult.Ok -> if (Address.isHttp(r.url) && !Address.isPrivateHost(r.host)) error = "${r.host} needs https. Plain http only works for servers on your own network" else {
-                error = null; busy = true; keys.clearFocus()
-                scope.launch { val p = SiteInspector.inspect(context, r); preview = p; name = p.name; busy = false }
-            }
-        }
-    }
-    LaunchedEffect(Unit) { if (start.isBlank()) focus.requestFocus() else look() }
+    LaunchedEffect(Unit) { if (start.isBlank()) focus.requestFocus() }
 
     Column(Modifier.fillMaxSize().clearOfEdges().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
         ScreenTitle("Add a site", close)
         Column(Modifier.padding(horizontal = 20.dp)) {
-            OutlinedTextField(address, { address = it; error = null; preview = null }, Modifier.fillMaxWidth().focusRequester(focus), label = { Text("Address") }, placeholder = { Text("example.com or 192.168.1.20:8096") },
-                isError = error != null, supportingText = error?.let { { Text(it) } }, singleLine = true, shape = RoundedCornerShape(18.dp),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { look() }))
+            OutlinedTextField(site.address, { site.type(it) }, Modifier.fillMaxWidth().focusRequester(focus), label = { Text("Address") }, placeholder = { Text("example.com or 192.168.1.20:8096") },
+                isError = site.error != null, supportingText = site.error?.let { { Text(it) } }, singleLine = true, shape = RoundedCornerShape(18.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { site.look() }))
             Spacer(Modifier.height(16.dp))
-            val p = preview
-            if (p == null) GoreeExpressiveButton("Continue", ::look, enabled = address.isNotBlank(), busyLabel = "Reading the site".takeIf { busy })
+            val p = site.preview
+            if (p == null) GoreeExpressiveButton("Continue", site::look, enabled = site.address.isNotBlank(), busyLabel = "Reading the site".takeIf { site.busy })
             else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    val tile = remember(p, name) { IconStore.render(p.icon, name, p.accent).asImageBitmap() }
+                    val tile = remember(p, site.name) { IconStore.render(p.icon, site.name, p.accent).asImageBitmap() }
                     Box(Modifier.size(72.dp).clip(RoundedCornerShape(20.dp)).iconEdge(RoundedCornerShape(20.dp))) { Image(tile, null, Modifier.requiredSize(108.dp)) }
                     Spacer(Modifier.width(16.dp))
-                    OutlinedTextField(name, { name = it.take(60) }, Modifier.weight(1f), label = { Text("Name") }, singleLine = true, shape = RoundedCornerShape(18.dp))
+                    OutlinedTextField(site.name, { site.name = it.take(60) }, Modifier.weight(1f), label = { Text("Name") }, singleLine = true, shape = RoundedCornerShape(18.dp))
                 }
                 Spacer(Modifier.height(14.dp))
-                val (g, words) = when (p.note) {
-                    Note.SECURE -> Glyphs.Lock to "Encrypted connection to ${p.host}"
-                    Note.PRIVATE_HTTP -> Glyphs.Warning to "${p.host} isn't encrypted. That's allowed because it's on your own network"
-                    Note.NEEDS_CERTIFICATE -> Glyphs.Shield to "${p.host} uses its own certificate. You'll check its fingerprint when you first open it"
-                    Note.UNREACHABLE -> Glyphs.Warning to "${p.host} didn't answer just now. You can still add it"
-                }
-                Row { Glyph(g, size = 18.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(10.dp)); Text(words, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                ConnectionNote(p)
                 GroupTitle("Sign-in")
                 IsolationPicker(isolation, space, spaces, { isolation = it }, { space = it })
                 Spacer(Modifier.height(24.dp))
-                val ready = name.isNotBlank() && (isolation != Isolation.SPACE || space.isNotBlank())
+                val ready = site.name.isNotBlank() && (isolation != Isolation.SPACE || space.isNotBlank())
                 fun create(pin: Boolean) {
-                    val app = LiteApp(host.library.newId(), name.trim(), p.url, isolation, space.trim().takeIf { isolation == Isolation.SPACE }, accent = p.accent, createdAt = System.currentTimeMillis())
-                    p.icon?.let { host.icons.save(app.id, it) }
-                    host.library.save(app)
+                    val app = site.create(host, isolation, space)
                     if (pin) Shortcuts.pin(context, app, host.icons)
                     close()
                 }
@@ -104,7 +81,7 @@ fun AddScreen(host: LiteBrowserApp, start: String, spaces: List<String>, snack: 
 const val NO_PINNING = "Your home screen app doesn't accept icons from other apps, so open this from your library. A different home screen app may allow it."
 
 @Composable
-fun IsolationPicker(value: Isolation, space: String, spaces: List<String>, set: (Isolation) -> Unit, setSpace: (String) -> Unit) = Column {
+fun IsolationPicker(value: Isolation, space: String, spaces: List<String>, set: (Isolation) -> Unit, setSpace: (String) -> Unit, shared: Boolean = true) = Column {
     @Composable fun choice(v: Isolation, title: String, detail: String) = Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).selectable(value == v, role = Role.RadioButton) { set(v) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         RadioButton(value == v, null, Modifier.padding(end = 14.dp)); Column { Text(title, style = MaterialTheme.typography.bodyLarge); Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
@@ -114,6 +91,6 @@ fun IsolationPicker(value: Isolation, space: String, spaces: List<String>, set: 
         OutlinedTextField(space, { setSpace(it.take(40)) }, Modifier.fillMaxWidth().padding(start = 34.dp, bottom = 4.dp), label = { Text("Space name") }, singleLine = true, shape = RoundedCornerShape(18.dp), isError = space.isBlank())
         if (spaces.isNotEmpty()) Row(Modifier.padding(start = 34.dp).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { spaces.forEach { s -> FilterChip(s.equals(space.trim(), true), { setSpace(s) }, { Text(s, maxLines = 1, overflow = TextOverflow.Ellipsis) }, shape = RoundedCornerShape(50)) } }
     }
-    choice(Isolation.SHARED, "Shared", "Shares one sign-in with every app set to Shared")
+    if (shared) choice(Isolation.SHARED, "Shared", "Shares one sign-in with every app set to Shared")
     choice(Isolation.BURNER, "Burner", "Starts signed out and is erased when you close it")
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_back">#FFB48F</color>
+    <color name="w_front">#FFFFFF</color>
+    <color name="w_dots">#7C2D12</color>
+    <color name="w_head">#5E1F09</color>
+    <color name="w_ink">#1B1B1F</color>
+    <color name="w_soft">#5B5B63</color>
+    <color name="w_fill">#C2410C</color>
+    <color name="w_on_fill">#FFFFFF</color>
+    <color name="w_on_fill_soft">#FFF4EE</color>
+    <color name="w_line">#DCDCE0</color>
+</resources>

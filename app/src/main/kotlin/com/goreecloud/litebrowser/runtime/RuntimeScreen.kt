@@ -54,6 +54,9 @@ fun RuntimeScreen(a: RuntimeActivity) {
             if (s.finding) FindBar(a)
             else if (app.chrome == ChromeStyle.BAR) Bar(a) { menu = true }
         }
+        if (app.chrome == ChromeStyle.BAR && s.fullscreen == null && !s.finding && !menu) Tip(a.guide, 2, "This is the real address", "The glyph beside it says if the connection is encrypted. Tap here for the page menu.") {
+            a.startActivity(Intent(a, MainActivity::class.java).putExtra(MainActivity.TAB, "sessions").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
         s.fullscreen?.let { v -> AndroidView({ v }, Modifier.fillMaxSize().background(Color.Black)) }
     }
     if (menu) ModalBottomSheet({ menu = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = GoreeCloudTheme.colors.surface) { Menu(a) { menu = false } }
@@ -67,7 +70,7 @@ private fun Bar(a: RuntimeActivity, menu: () -> Unit) {
     val s = a.session
     Row(Modifier.fillMaxWidth().background(GoreeCloudTheme.colors.surface).navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         BarButton(Glyphs.Back, "Back", s.canBack) { s.trouble = null; a.web?.goBack() }
-        Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).clickable(onClickLabel = "Page menu", onClick = menu).padding(horizontal = 12.dp), Arrangement.Center, Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).tipSpot(a.guide, 2).heightIn(min = 48.dp).clip(CircleShape).clickable(onClickLabel = "Page menu") { a.guide.did(2); menu() }.padding(horizontal = 12.dp), Arrangement.Center, Alignment.CenterVertically) {
             val host = Address.hostOf(s.url)
             val plain = Address.isHttp(s.url)
             // Never show a lock for a page that was refused or hasn't arrived.

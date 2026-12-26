@@ -32,6 +32,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.goreecloud.litebrowser.LiteBrowserApp
 import com.goreecloud.litebrowser.core.*
+import com.goreecloud.litebrowser.data.IconStore
 import com.goreecloud.litebrowser.ui.matchSystemBars
 import com.goreecloud.ui.material3.GoreeCloudExpressiveTheme
 import java.util.UUID
@@ -71,6 +72,7 @@ class Session {
 
 class RuntimeActivity : ComponentActivity() {
     private val host get() = application as LiteBrowserApp
+    internal val guide get() = host.guide
     internal lateinit var app: LiteApp; private set
     internal val session = Session()
     internal var web: WebView? = null; private set
@@ -142,8 +144,7 @@ class RuntimeActivity : ComponentActivity() {
     @Suppress("DEPRECATION") // Builder only takes a resource icon; a site's own icon needs the bitmap form.
     private fun nameTask() {
         val tile = host.icons.tile(app)
-        val inset = tile.width * 18 / 108
-        val small = Bitmap.createScaledBitmap(Bitmap.createBitmap(tile, inset, inset, tile.width - 2 * inset, tile.height - 2 * inset), 144, 144, true)
+        val small = IconStore.crop(tile, 144)
         // The recent apps screen puts the icon on a circle of this colour, or on white without one.
         setTaskDescription(ActivityManager.TaskDescription(app.name, small, tile.getPixel(0, 0) or 0xFF000000.toInt()))
     }

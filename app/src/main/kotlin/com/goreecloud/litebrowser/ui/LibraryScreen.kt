@@ -35,6 +35,9 @@ fun AppIcon(host: LiteBrowserApp, app: LiteApp, size: Dp) {
     Box(Modifier.size(size).clip(shape).iconEdge(shape)) { Image(tile, null, Modifier.requiredSize(size * 1.5f), contentScale = ContentScale.Crop) }
 }
 
+/** The app at the top left of the library, where the first tip points. */
+fun List<LiteApp>.firstShown() = sortedWith(compareBy(nullsFirst(String.CASE_INSENSITIVE_ORDER)) { a: LiteApp -> a.space.takeIf { a.isolation == Isolation.SPACE } }.thenBy { it.name.lowercase() }).firstOrNull()
+
 @Composable
 fun LibraryScreen(host: LiteBrowserApp, apps: List<LiteApp>, add: () -> Unit, edit: (String) -> Unit) {
     val context = LocalContext.current
@@ -43,21 +46,22 @@ fun LibraryScreen(host: LiteBrowserApp, apps: List<LiteApp>, add: () -> Unit, ed
     val shown = apps.filter { q.isEmpty() || it.name.contains(q, true) || it.startUrl.contains(q, true) || it.space?.contains(q, true) == true }
     val spaces = shown.groupBy { it.space.takeIf { _ -> it.isolation == Isolation.SPACE } }.toSortedMap(compareBy(nullsFirst(String.CASE_INSENSITIVE_ORDER)) { it })
     if (apps.isEmpty()) return Empty(add)
+    val first = apps.firstShown()?.id
     LazyVerticalGrid(GridCells.Adaptive(84.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = TabEnd), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) { ScreenTitle("Lite Browser", inset = 16.dp) { GoreeExpressiveButton("Add", add, leadingIcon = { Glyph(Glyphs.Add, size = 18.dp) }) } }
         if (apps.size > 8 || q.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { FilterField(query, { query = it }, "Search your apps", Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) }
         if (shown.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text("Nothing matches “$q”.", Modifier.padding(4.dp, 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         spaces.forEach { (space, list) ->
             if (space != null) item(span = { GridItemSpan(maxLineSpan) }) { Text(space, Modifier.padding(start = 4.dp, top = 22.dp, bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            items(list.sortedBy { it.name.lowercase() }, key = { it.id }) { app -> Tile(host, app, { context.startActivity(Shortcuts.intent(context, app.id)) }, { edit(app.id) }) }
+            items(list.sortedBy { it.name.lowercase() }, key = { it.id }) { app -> Tile(host, app, if (app.id == first) Modifier.tipSpot(host.guide, 1) else Modifier, { context.startActivity(Shortcuts.intent(context, app.id)) }, { host.guide.did(1); edit(app.id) }) }
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Tile(host: LiteBrowserApp, app: LiteApp, open: () -> Unit, edit: () -> Unit) = Column(
-    Modifier.clip(RoundedCornerShape(18.dp)).combinedClickable(onClickLabel = "Open", onLongClickLabel = "Settings", onLongClick = edit, onClick = open).padding(vertical = 12.dp, horizontal = 4.dp).fillMaxWidth(),
+private fun Tile(host: LiteBrowserApp, app: LiteApp, modifier: Modifier, open: () -> Unit, edit: () -> Unit) = Column(
+    modifier.clip(RoundedCornerShape(18.dp)).combinedClickable(onClickLabel = "Open", onLongClickLabel = "Settings", onLongClick = edit, onClick = open).padding(vertical = 12.dp, horizontal = 4.dp).fillMaxWidth(),
     horizontalAlignment = Alignment.CenterHorizontally) {
     Box(contentAlignment = Alignment.BottomEnd) {
         AppIcon(host, app, 60.dp)
@@ -90,6 +94,7 @@ fun SessionsScreen(host: LiteBrowserApp, apps: List<LiteApp>, edit: (String) -> 
         apps.filter { it.isolation == Isolation.OWN }.takeIf { it.isNotEmpty() }?.let { add(Triple("On their own", "Nothing is shared between these", it)) }
         apps.filter { it.isolation == Isolation.BURNER }.takeIf { it.isNotEmpty() }?.let { add(Triple("Burners", "Erased every time they close", it)) }
     }
+    val first = groups.firstOrNull()?.third?.minByOrNull { it.name.lowercase() }?.id
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = TabEnd)) {
         item { ScreenTitle("Sessions"); Text("Who stays signed in together. Tap an app to move it.", Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (groups.isEmpty()) item { Text("Add an app and its session appears here.", Modifier.padding(20.dp, 28.dp)) }
@@ -97,7 +102,7 @@ fun SessionsScreen(host: LiteBrowserApp, apps: List<LiteApp>, edit: (String) -> 
             item { Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 6.dp)) { Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() }); Text(what, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
             items(list.sortedBy { it.name.lowercase() }, key = { it.id }) { app ->
                 val linked = name != "On their own" && name != "Burners" && list.size > 1
-                Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Settings") { edit(app.id) }.padding(horizontal = 20.dp, vertical = 8.dp).height(IntrinsicSize.Min).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row((if (app.id == first) Modifier.tipSpot(host.guide, 3) else Modifier).fillMaxWidth().clickable(onClickLabel = "Settings") { host.guide.did(3); edit(app.id) }.padding(horizontal = 20.dp, vertical = 8.dp).height(IntrinsicSize.Min).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.width(3.dp).fillMaxHeight().clip(CircleShape).background(if (linked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
                     Spacer(Modifier.width(14.dp)); AppIcon(host, app, 40.dp); Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) { Text(app.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(app.host, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }

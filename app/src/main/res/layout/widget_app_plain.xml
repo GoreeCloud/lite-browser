@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_app" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+    <FrameLayout android:layout_width="54dp" android:layout_height="51dp">
+        <ImageView android:id="@+id/w_icon" android:layout_width="46dp" android:layout_height="46dp" android:layout_gravity="top|center_horizontal" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/w_badge" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="bottom|end" android:importantForAccessibility="no" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

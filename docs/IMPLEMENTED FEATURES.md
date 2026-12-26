@@ -8,6 +8,9 @@
 
 | Capability | State |
 | --- | --- |
+| Setup guide: skipped, finished with a real app, and continued after a forced stop | Driven |
+| Three tips at the real buttons, ended and shown again | Driven |
+| Widgets "Your apps" and "Shield" | Driven on an emulator's home screen, where that home screen takes widgets from an app. Their wording and sizes are unit tested |
 | Add a site: name, colour and icon read from its manifest or page | Driven; also used on my phone |
 | SVG logos, drawn without running their scripts or links | Driven |
 | Get an app's icon again | On the phone |
@@ -44,6 +47,6 @@
 | Document control | Value |
 | --- | --- |
 | Status | Living record |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-25T06:10:00-06:00 |
+| Last edited | 2026-12-26T05:59:08-06:00 |

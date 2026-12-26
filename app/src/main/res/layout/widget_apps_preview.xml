@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" tools:ignore="SpUsage">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:orientation="horizontal">
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="72" android:background="@drawable/w_back" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="28" />
+    </LinearLayout>
+    <ImageView android:layout_width="23dp" android:layout_height="8dp" android:layout_marginStart="20dp" android:layout_marginTop="11dp" android:importantForAccessibility="no" android:src="@drawable/w_dots" />
+    <TextView android:id="@+id/w_title" android:layout_width="wrap_content" android:layout_height="30dp" android:layout_marginStart="50dp" android:gravity="center_vertical" android:maxLines="1" android:text="Your apps" android:textColor="@color/w_head" android:textSize="13dp" android:fontFamily="sans-serif-medium" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="30dp" android:background="@drawable/w_front">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="64dp" android:layout_height="61dp">
+                    <ImageView android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="top|center_horizontal" android:importantForAccessibility="no" android:src="@drawable/w_sample_photos" />
+                </FrameLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="end" android:gravity="center_horizontal" android:maxLines="1" android:text="Photos" android:textColor="@color/w_ink" android:textSize="12.5sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="64dp" android:layout_height="61dp">
+                    <ImageView android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="top|center_horizontal" android:importantForAccessibility="no" android:src="@drawable/w_sample_movies" />
+                </FrameLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="end" android:gravity="center_horizontal" android:maxLines="1" android:text="Movies" android:textColor="@color/w_ink" android:textSize="12.5sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="64dp" android:layout_height="61dp">
+                    <ImageView android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="top|center_horizontal" android:importantForAccessibility="no" android:src="@drawable/w_sample_files" />
+                </FrameLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="end" android:gravity="center_horizontal" android:maxLines="1" android:text="Files" android:textColor="@color/w_ink" android:textSize="12.5sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="64dp" android:layout_height="61dp">
+                    <ImageView android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="top|center_horizontal" android:importantForAccessibility="no" android:src="@drawable/w_sample_notes" />
+                </FrameLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="end" android:gravity="center_horizontal" android:maxLines="1" android:text="Notes" android:textColor="@color/w_ink" android:textSize="12.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

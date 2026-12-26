@@ -31,7 +31,7 @@ private const val REPO = "https://github.com/GoreeCloud/lite-browser"
 fun SettingsScreen(host: LiteBrowserApp, library: LibraryFile, theme: String, setTheme: (String) -> Unit, snack: SnackbarHostState, showTips: () -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
-    fun say(t: String) { scope.launch { snack.showSnackbar(t) } }
+    fun say(t: String) { scope.launch { snack.showSnackbar(t, duration = if (t.length > 60) SnackbarDuration.Long else SnackbarDuration.Short) } }
     fun web(url: String) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)) }.onFailure { say("No browser found") } }
     fun widget(kind: Class<*>) { if (!Widgets.ask(context, kind)) say("Your home screen app doesn't add widgets from here. Hold an empty spot on the home screen, choose Widgets, then Lite Browser") }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> if (uri != null) scope.launch {

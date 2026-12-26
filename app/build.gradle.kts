@@ -16,8 +16,8 @@ android {
         applicationId = "com.goreecloud.litebrowser"
         minSdk = 28
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.1.0-dev.7"
+        versionCode = 8
+        versionName = "0.1.0-dev.8"
         buildConfigField("String", "REVISION", "\"${revision.get()}\"")
         buildConfigField("String", "REVISION_DATE", "\"${revisionDate.get()}\"")
         buildConfigField("String", "CHANNEL", "\"Development\"")

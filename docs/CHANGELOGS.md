@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.8 (unreleased, 2026-12-26)
+
+- In the recent apps screen, a site's icon now sits on its own color instead of being a small square on white
+
 ## 0.1.0-dev.7 (unreleased, 2026-12-25)
 
 - Settings has a screenshot choice for the whole of Lite Browser: block, allow until you leave, or always allow. It also covers screen recording and sharing. Nothing changes until you choose

@@ -151,6 +151,13 @@ def _():
 def _(): tap("Fixture"); session("new"); shot("04-running")
 
 
+@step("Gives the recent apps screen the icon's own color")
+def _():
+    # Without a color of its own, Android fills in the theme's pale default.
+    found = re.findall(r'label="Fixture".*?primaryColor=([0-9a-f]+)', adb("shell", "dumpsys", "activity", "activities"), re.S)
+    assert found and found[0].startswith("ff") and found[0] != "fff5f5f5", f"no color of its own: {found[:3]}"
+
+
 @step("Blocks the tracker and counts it")
 def _(): tap("Menu"); wait("1 request blocked", exact=False); shot("05-menu"); adb("shell", "input", "keyevent", "4"); time.sleep(1)
 

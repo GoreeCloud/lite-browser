@@ -144,7 +144,8 @@ class RuntimeActivity : ComponentActivity() {
         val tile = host.icons.tile(app)
         val inset = tile.width * 18 / 108
         val small = Bitmap.createScaledBitmap(Bitmap.createBitmap(tile, inset, inset, tile.width - 2 * inset, tile.height - 2 * inset), 144, 144, true)
-        setTaskDescription(ActivityManager.TaskDescription(app.name, small))
+        // The recent apps screen puts the icon on a circle of this colour, or on white without one.
+        setTaskDescription(ActivityManager.TaskDescription(app.name, small, tile.getPixel(0, 0) or 0xFF000000.toInt()))
     }
 
     @android.annotation.SuppressLint("SetJavaScriptEnabled")

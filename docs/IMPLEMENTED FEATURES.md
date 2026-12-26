@@ -25,7 +25,8 @@
 | One window per app with the site's name | Driven |
 | Per-app settings | The screen opens in a test; each switch is not tried |
 | Says why when the home screen app can't take icons | On the phone |
-| Home screen icon, Recents icon, screen lock | Built |
+| Color behind the icon in the recent apps screen | Driven |
+| Home screen icon, screen lock | Built |
 | Camera, microphone, upload, download with the sign-in, full screen | On the phone |
 | Location | On the phone, with approximate location. Needs version 0.1.0-dev.6 for the first request |
 | Screenshot choice for all apps, for one app, for a locked app and for sign-in windows | Driven, with real captures. Recording, sharing and the Recents picture are not tested |

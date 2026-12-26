@@ -274,47 +274,6 @@ def _():
     assert tops and min(tops) > 20, f"settings scroll behind the clock: {tops}"
 
 
-@step("The guide adds a real app and goes on where it was interrupted")
-def _():
-    top(); tap("Settings"); seek("See the setup guide again"); tap("See the setup guide again"); tap("Set up in 3 short steps"); wait("Which site first?")
-    tap("Address"); adb("shell", "input", "text", "http://10.0.2.2:8931/where/"); tap("Continue"); wait("isn't encrypted", exact=False); shot("33-guide-site"); tap("Continue"); wait("Who shares its sign-in?")
-    adb("shell", "am", "force-stop", PKG); home(); wait("Which site first?"); wait("isn't encrypted", exact=False); tap("Continue"); wait("Who shares its sign-in?"); shot("34-guide-signin")
-    tap("Continue"); wait("is ready", exact=False); shot("35-guide-ready"); tap("Go to my library"); wait("Library"); assert find("Set up in 3 short steps") is None
-
-
-@step("The tips lead through the real buttons")
-def _():
-    top(); tap("Settings"); seek("Show the tips again"); tap("Show the tips again"); wait("Hold an app to change it"); tap("Next")
-    wait("This is the real address"); shot("36-tip-address"); tap("Next"); wait("Tap an app to move it"); shot("37-tip-sessions"); tap("Done"); time.sleep(1); assert find("Tap an app to move it") is None
-    adb("shell", "am", "force-stop", PKG); home(); wait("Library"); assert find("No more tips") is None
-
-
-def on_home(text, exact=True):
-    """Looks through the home screen's pages."""
-    adb("shell", "input", "keyevent", "3"); time.sleep(2)
-    for _ in range(4):
-        if find(text, exact) is not None: return
-        adb("shell", "input", "swipe", "900", "900", "150", "900", "250"); time.sleep(1.5)
-    raise AssertionError(f"{text!r} is not on the home screen. Seen: {[label(n) for n in nodes() if label(n)][:30]}")
-
-
-def pin(name):
-    """True when the home screen app took the widget."""
-    top(); tap("Settings"); tap(name); time.sleep(3)
-    for words in ("Add to home screen", "Add to Home screen", "Add automatically"):
-        if find(words) is not None: tap(words); time.sleep(3); return True
-    print("  (this home screen app takes no widgets from an app)", flush=True); return False
-
-
-@step("Two widgets are offered, and they work on a home screen")
-def _():
-    offered = set(re.findall(re.escape(PKG) + r"/com\.goreecloud\.litebrowser\.(\w+)", adb("shell", "dumpsys", "appwidget"))); assert offered == {"AppsWidget", "ShieldWidget"}, offered
-    if not pin("Shield widget"): return
-    on_home("requests blocked", exact=False); shot("38-widget-shield")
-    assert pin("Your apps widget"); on_home("Nothing chosen yet"); shot("39-widget-empty"); tap("Choose"); wait("Choose apps"); tap("Fixture"); tap("Second"); shot("40-widget-choose"); tap("Save")
-    on_home("Open Fixture"); shot("41-widget-apps"); tap("Open Fixture"); wait("Menu"); session("returning")
-
-
 def black():
     """Android draws a protected window as pure black in a real capture. The status and navigation bars don't count."""
     raw = adb("exec-out", "screencap", binary=True); w, h = struct.unpack("<II", raw[:8]); p = raw[len(raw) - w * h * 4:]
@@ -361,6 +320,47 @@ def is_on(text):
 def switch(text, on):
     seek(text); adb("shell", "input", "swipe", "500", "1400", "500", "1100", "500"); time.sleep(1)  # Clear of the bottom edge.
     tap(text); assert is_on(text) == on, f"{text} should be {on}"
+
+
+@step("The guide adds a real app and goes on where it was interrupted")
+def _():
+    top(); tap("Settings"); seek("See the setup guide again"); tap("See the setup guide again"); tap("Set up in 3 short steps"); wait("Which site first?")
+    tap("Address"); adb("shell", "input", "text", "http://10.0.2.2:8931/where/"); tap("Continue"); wait("isn't encrypted", exact=False); shot("33-guide-site"); tap("Continue"); wait("Who shares its sign-in?")
+    adb("shell", "am", "force-stop", PKG); home(); wait("Which site first?"); wait("isn't encrypted", exact=False); tap("Continue"); wait("Who shares its sign-in?"); shot("34-guide-signin")
+    tap("Continue"); wait("is ready", exact=False); shot("35-guide-ready"); tap("Go to my library"); wait("Library"); assert find("Set up in 3 short steps") is None
+
+
+@step("The tips lead through the real buttons")
+def _():
+    top(); tap("Settings"); seek("Show the tips again"); tap("Show the tips again"); wait("Hold an app to change it"); tap("Next")
+    wait("This is the real address"); shot("36-tip-address"); tap("Next"); wait("Tap an app to move it"); shot("37-tip-sessions"); tap("Done"); time.sleep(1); assert find("Tap an app to move it") is None
+    adb("shell", "am", "force-stop", PKG); home(); wait("Library"); assert find("No more tips") is None
+
+
+def on_home(text, exact=True):
+    """Looks through the home screen's pages."""
+    adb("shell", "input", "keyevent", "3"); time.sleep(2)
+    for _ in range(4):
+        if find(text, exact) is not None: return
+        adb("shell", "input", "swipe", "900", "900", "150", "900", "250"); time.sleep(1.5)
+    raise AssertionError(f"{text!r} is not on the home screen. Seen: {[label(n) for n in nodes() if label(n)][:30]}")
+
+
+def pin(name):
+    """True when the home screen app took the widget."""
+    top(); tap("Settings"); tap(name); time.sleep(3)
+    for words in ("Add to home screen", "Add to Home screen", "Add automatically"):
+        if find(words) is not None: tap(words); time.sleep(3); return True
+    print("  (this home screen app takes no widgets from an app)", flush=True); return False
+
+
+@step("Two widgets are offered, and they work on a home screen")
+def _():
+    offered = set(re.findall(re.escape(PKG) + r"/com\.goreecloud\.litebrowser\.(\w+)", adb("shell", "dumpsys", "appwidget"))); assert offered == {"AppsWidget", "ShieldWidget"}, offered
+    if not pin("Shield widget"): return
+    on_home("requests blocked", exact=False); shot("38-widget-shield")
+    assert pin("Your apps widget"); on_home("Nothing chosen yet"); shot("39-widget-empty"); tap("Choose"); wait("Choose apps"); tap("Fixture"); tap("Second"); shot("40-widget-choose"); tap("Save")
+    on_home("Open Fixture"); shot("41-widget-apps"); tap("Open Fixture"); wait("Menu")
 
 
 @step("Screenshots can be blocked and allowed, also in a site")

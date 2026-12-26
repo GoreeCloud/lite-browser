@@ -83,7 +83,7 @@ const val NO_PINNING = "Your home screen app doesn't accept icons from other app
 @Composable
 fun IsolationPicker(value: Isolation, space: String, spaces: List<String>, set: (Isolation) -> Unit, setSpace: (String) -> Unit, shared: Boolean = true) = Column {
     @Composable fun choice(v: Isolation, title: String, detail: String) = Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).selectable(value == v, role = Role.RadioButton) { set(v) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(value == v, null, Modifier.padding(end = 14.dp)); Column { Text(title, style = MaterialTheme.typography.bodyLarge); Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        RadioButton(value == v, null, Modifier.padding(end = 14.dp)); Column { Text(title, style = MaterialTheme.typography.bodyLarge); Text(detail, style = if (shared) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
     choice(Isolation.OWN, "On its own", "Nothing is shared. Use this for a second account")
     choice(Isolation.SPACE, "In a space", "Shares its sign-in with the apps in that space")

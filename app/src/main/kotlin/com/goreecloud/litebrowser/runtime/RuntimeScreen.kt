@@ -54,7 +54,7 @@ fun RuntimeScreen(a: RuntimeActivity) {
             if (s.finding) FindBar(a)
             else if (app.chrome == ChromeStyle.BAR) Bar(a) { menu = true }
         }
-        if (app.chrome == ChromeStyle.BAR && s.fullscreen == null && !s.finding && !menu) Tip(a.guide, 2, "This is the real address", "The glyph beside it says if the connection is encrypted. Tap here for the page menu.") {
+        if (app.chrome == ChromeStyle.BAR && s.fullscreen == null && !s.finding && !menu) Tip(a.guide, 2, "This is the real address", "The sign beside it says if the connection is encrypted. Tap here for the page menu.") {
             a.startActivity(Intent(a, MainActivity::class.java).putExtra(MainActivity.TAB, "sessions").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         s.fullscreen?.let { v -> AndroidView({ v }, Modifier.fillMaxSize().background(Color.Black)) }

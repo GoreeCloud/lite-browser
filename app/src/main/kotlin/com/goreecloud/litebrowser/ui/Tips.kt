@@ -41,7 +41,9 @@ fun Tip(guide: Guide, n: Int, title: String, text: String, next: () -> Unit) {
         val x = with(d) { spot.center.x.toDp() - width / 2 }.coerceIn(16.dp, maxOf(16.dp, maxWidth - width - 16.dp))
         val top = with(d) { spot.bottom.toDp() } + 18.dp; val bottom = maxHeight - with(d) { spot.top.toDp() } + 18.dp
         Canvas(Modifier.fillMaxSize()) {
-            val grow = 3.dp.toPx(); val at = Offset(spot.left - grow, spot.top - grow); val area = Size(spot.width + 2 * grow, spot.height + 2 * grow)
+            val grow = 3.dp.toPx(); val edges = 8.dp.toPx()
+            // A row can be as wide as the screen; the ring stays fully visible.
+            val at = Offset(maxOf(spot.left - grow, edges), spot.top - grow); val area = Size(minOf(spot.right + grow, size.width - edges) - at.x, spot.height + 2 * grow)
             val round = CornerRadius(minOf(24.dp.toPx(), area.height / 2))
             drawRoundRect(accent.copy(alpha = .22f), at, area, round, Stroke(11.dp.toPx())); drawRoundRect(accent, at, area, round, Stroke(3.dp.toPx()))
             val px = spot.center.x.coerceIn(x.toPx() + 34.dp.toPx(), (x + width).toPx() - 34.dp.toPx())
